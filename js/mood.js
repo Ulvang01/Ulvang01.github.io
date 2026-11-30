@@ -1,5 +1,7 @@
 // Mood (Day / Night), shared by every place.
-// Default follows the system setting; a visitor's pick is remembered.
+// The <head> snippet always sets data-mood before first paint: a stored pick, else the system
+// setting. This module switches it and follows the system while the visitor hasn't picked.
+// Keep KEY in sync with that snippet.
 
 const KEY = "ulvang-mood";
 const media = matchMedia("(prefers-color-scheme: dark)");
@@ -10,13 +12,17 @@ function stored() {
 }
 
 export function currentMood() {
-  return document.documentElement.dataset.mood || (media.matches ? "night" : "day");
+  return document.documentElement.dataset.mood;
+}
+
+function apply(mood) {
+  document.documentElement.dataset.mood = mood;
+  listeners.forEach((fn) => fn(mood));
 }
 
 export function setMood(mood) {
-  document.documentElement.dataset.mood = mood;
-  try { localStorage.setItem(KEY, mood); } catch { /* private mode: fine */ }
-  listeners.forEach((fn) => fn(mood));
+  try { localStorage.setItem(KEY, mood); } catch { /* private mode: still switches */ }
+  apply(mood);
 }
 
 export function onMoodChange(fn) {
@@ -25,8 +31,5 @@ export function onMoodChange(fn) {
 }
 
 media.addEventListener("change", () => {
-  if (!stored()) listeners.forEach((fn) => fn(currentMood()));
+  if (!stored()) apply(media.matches ? "night" : "day");
 });
-
-// Applied before first paint by the inline snippet in each page's <head>:
-// <script>try{const m=localStorage.getItem("ulvang-mood");if(m)document.documentElement.dataset.mood=m}catch{}</script>

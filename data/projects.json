@@ -29,7 +29,7 @@
     {
         "title": "Game finder",
         "description": "An ice-breaker game finder where users can sort, favourite, and add games. Built for the TDT4140 Software Engineering course.",
-        "link": "https://github.com/Ulvang01/TDT4140-Software-Engineering-2024",
+        "link": "https://github.com/ulvanchr/TDT4140---Software-Engineering-2024-",
         "kind": "Full-stack, team",
         "year": "2024",
         "featured": true,
@@ -43,7 +43,7 @@
     },
     {
         "title": "Wake Up",
-        "description": "A darkly humorous, cinematic horror experience set in the Oval Office — created during a game jam with Konrad Larsen and Thomas Price-Engen. Password to the link: 'biden'.",
+        "description": "A darkly humorous, cinematic horror experience set in the Oval Office — created during a game jam with Konrad Larsen and Thomas Price-Engen.",
         "link": "https://greatlemi.itch.io/wake-up",
         "kind": "Game jam",
         "year": "2022",
@@ -51,7 +51,8 @@
         "technologies": [
             "C#",
             "Unity"
-        ]
+        ],
+        "password": "biden"
     },
     {
         "title": "Hotline Fana",
