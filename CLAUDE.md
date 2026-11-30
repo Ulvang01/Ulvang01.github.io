@@ -9,13 +9,13 @@ Christoffer Ulvang's personal site, served by GitHub Pages. Use the words in [GL
 
 ## Purpose
 
-Show who Christoffer is as a developer, in the feeling of his favourite place: the Helgeland coast. Feel: adventurous, northern, a sunny boat day. Someone enjoying the sea; not fisherman heritage, not yacht-club polish.
+Show who Christoffer is as a developer, in the feeling of his favourite place: the Helgeland coast, where his cabin is. He is from Mosjøen (inland Helgeland, not the coast), now lives in Trondheim; copy must say so correctly. Feel: adventurous, northern, a sunny boat day. Someone enjoying the sea; not fisherman heritage, not yacht-club polish.
 
 | Place | Address | Status |
 |---|---|---|
-| **Pier** | `/` | after the CV |
-| **Simple page** | `/simple/` | next |
-| **CV** | `/cv/`, exported to `cv.pdf` | after the simple page |
+| **Pier** | `/` | after the CV; the old landing page is still there until then |
+| **Simple page** | `/simple/` | sea chart design built, awaiting review |
+| **CV** | `/cv/`, exported to `cv.pdf` | next; the simple page already links `cv.pdf` |
 | **World** | `/world/` | on hold until Christoffer's design session |
 
 Build order: design tokens → simple page → CV → pier → world.

@@ -7,10 +7,11 @@ description: UI, motion and accessibility rules. Use when designing, building or
 
 Two lenses for every piece of UI: **motion** (animation principles adapted to interfaces) and **laws** (the UX laws). Apply both to everything you build or review, and name the principle when it drives a decision.
 
-Motion and look come from shared CSS custom properties in the shared stylesheet. Define a token there before its first use, with these values:
+Motion and look come from `css/tokens.css`: durations, easings, the five type steps, and colour roles for **Day** and **Night**. Use the roles (`--paper`, `--ink`, `--fjord`, `--accent`…), never raw colours, so both moods work; a new token goes there, in both moods. The mood itself is switched by `js/mood.js`.
 
-- Durations: `--duration-instant` 100ms, `--duration-fast` 150ms, `--duration-base` 220ms, `--duration-slow` 320ms, `--duration-page` 400ms.
-- Easing: `--ease-out-snappy`, `--ease-in-out-smooth`, `--ease-anticipate`, `--ease-overshoot`.
+New page designs are explored as directions side by side on a Design artifact canvas (https://claude.ai/artifact/HFoegnLz3fsaCLKrMQtQYy holds the simple page's) before any code is written; Christoffer picks one. The `design-taste-frontend` inspector is useful for catching real bugs on a built page, but its house rules lose to Christoffer's calls: the chart's edge scale, the sideways-scrolling chart insets and a page without photos are deliberate.
+
+Christoffer's calls on the simple page: no found landscape photos, no live time or sun widget, no text on coloured fields that are hard to read (the old green section). Lists that grow (projects) scroll sideways instead of lengthening the page.
 
 DOM animation uses CSS transitions and keyframes. Animate only `transform` and `opacity` (plus colours for state changes); they stay smooth. Every motion respects `prefers-reduced-motion`: a global rule collapses durations, and transforms get an explicit reduced variant. 3D scenes read the same preference and calm their camera motion.
 

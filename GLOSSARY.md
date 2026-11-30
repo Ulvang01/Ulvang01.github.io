@@ -66,6 +66,26 @@ _Avoid_: perspective, POV
 The real place by the Ulvang fjord near Sandnessjøen that the pier and the world are drawn from.
 _Avoid_: hytte, home, the cabin
 
+**Chart**:
+The look of the simple page: a sea chart the visitor follows downwards, from the departure at Mosjøen to the harbour.
+_Avoid_: map, theme
+
+**Course**:
+The red plotted line that runs down the chart through every section and ends in the harbour.
+_Avoid_: path, timeline, line
+
+**Waypoint**:
+A marked stop on the course; every section heading on the simple page is one.
+_Avoid_: section marker, bullet
+
+**Chart inset**:
+A project shown as a small framed piece of chart; the insets sit in a row along the course that scrolls sideways, so more projects never lengthen the page.
+_Avoid_: project card, tile
+
+**Harbour**:
+Where the course ends: the contact part of the simple page.
+_Avoid_: footer, contact section
+
 **Landmark**:
 A real Helgeland feature shown as a recognisable stylized nod, such as Dønnamannen, Reinesaksla or Torghatten.
 _Avoid_: mountain model, set piece

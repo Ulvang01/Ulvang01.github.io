@@ -77,3 +77,6 @@ tests/last-results.xml
 tests/debug-unicode.ps1
 # Reference photos for design (not deployed, may be third-party images)
 reference/
+
+# Design inspector screenshots (regenerated on every run)
+.taste-skill/inspect/
