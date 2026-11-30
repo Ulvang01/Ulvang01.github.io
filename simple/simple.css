@@ -346,9 +346,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .js .hero__coast { animation: fade-in var(--duration-page) var(--ease-out-snappy) 120ms both; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes fade-in { from { opacity: 0; } }
-/* Shutdown: the page steps back and fades before the pier loads. */
-body { transition: opacity var(--duration-slow) var(--ease-in-out-smooth), transform var(--duration-slow) var(--ease-in-out-smooth); }
-body.is-leaving { opacity: 0; transform: scale(0.96); }
 
 /* Everything that moves, calmed in one place. Durations already collapse via tokens.css. */
 @media (prefers-reduced-motion: reduce) {
@@ -357,7 +354,7 @@ body.is-leaving { opacity: 0; transform: scale(0.96); }
   .js .leg:not(.is-in) svg, .js .waypoint:not(.is-in)::before { transform: none; }
   .js .cartouche, .js .hero__coast { animation: none; }
   .ship:hover, .boat:hover, .bar__nav a:hover .flag, .ship.is-unloading .ship__deck i:first-child { animation: none; }
-  .inset:hover .inset__card, body.is-leaving, .shutdown:hover, .boat:hover .boat__sail, .boat:focus-visible .boat__sail { transform: none; }
+  .inset:hover .inset__card, .shutdown:hover, .boat:hover .boat__sail, .boat:focus-visible .boat__sail { transform: none; }
 }
 
 /* ── Phone ───────────────────────────────────────────────────────── */

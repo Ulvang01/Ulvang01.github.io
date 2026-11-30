@@ -37,15 +37,9 @@ ship.addEventListener("click", () => {
 });
 ship.addEventListener("animationend", (e) => { if (e.animationName === "unload") ship.classList.remove("is-unloading"); });
 
-// Shutdown: the page steps back (CSS, tokened), then the pier loads
-document.getElementById("shutdown").addEventListener("click", (e) => {
-  if (reduced.matches) return;
-  e.preventDefault();
-  const href = e.currentTarget.href;
-  const go = () => { location.href = href; };
-  document.body.addEventListener("transitionend", (t) => { if (t.target === document.body) go(); });
-  setTimeout(go, 600); // in case no transition runs
-  document.body.classList.add("is-leaving");
+// Shutdown: go straight to the pier, which plays the step out (it reads this flag).
+document.getElementById("shutdown").addEventListener("click", () => {
+  try { sessionStorage.setItem("ulvang-step", "out"); } catch { /* the pier just won't animate */ }
 });
 
 // Entrances: each part rises in once, staggered within its parent

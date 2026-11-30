@@ -18,7 +18,7 @@ DOM animation uses CSS transitions and keyframes. Animate only `transform` and `
 ## Motion
 
 - **Snappy timing**: micro-interactions (hover, press, toggle) take 100–150ms; small enter/leave 150–220ms; panels and dialogs 220–320ms; page-level 400ms max. A UI waits on nobody's animation.
-- **The one exception**: the **step in** (and its reverse, the **step out**) runs 800–1000ms on a curved camera path with a slight anticipation pull-back. A click or key press skips it to the end; reduced motion turns it into a short crossfade. Nothing else gets this exception.
+- **The one exception**: the **step in** (and its reverse, the **step out**) runs 800–1000ms on a curved camera path with a slight anticipation pull-back. **Set sail** is the long form of it, by Christoffer's call: the character stands, walks to the boat and steps aboard (about 4s). Both are skipped to the end by a click or a key press; reduced motion turns them into a short crossfade. Nothing else gets this exception.
 - **Slow in, slow out**: everything eases. Entering elements use `--ease-out-snappy` (fast start, soft landing); moves within the screen use `--ease-in-out-smooth`. Linear is only for progress bars and spinners.
 - **Squash and stretch**: a press compresses slightly, `scale(0.97)` on `:active`. The squash is felt more than seen; keep it at 0.95 or above.
 - **Anticipation**: a large move gets a tiny wind-up first (`--ease-anticipate`, a 2–4px pull back), so the eye knows where it's going. Small UI skips it.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The world · still being charted</title>
+<!-- Resolve the mood before first paint (key shared with js/mood.js). -->
+<script>var m;try{m=localStorage.getItem("ulvang-mood")}catch(e){}document.documentElement.dataset.mood=m||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap" />
+<link rel="stylesheet" href="../css/tokens.css" />
+<style>
+  /* Placeholder until the world is designed: a chart with nothing charted yet. */
+  * { margin: 0; box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    display: grid; place-items: center; min-height: 100vh; padding: 24px;
+    background: var(--fjord); color: var(--fjord-ink);
+    font: 400 var(--step-body) / 1.55 var(--font-text);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--fjord-ink); outline-offset: 3px; }
+  .card {
+    max-width: 520px; padding: 36px 32px; text-align: center;
+    background: var(--paper); color: var(--ink); border: 4px double var(--ink);
+  }
+  h1 { font: 800 clamp(30px, 5vw, 44px) / 1.05 var(--font-display); letter-spacing: -0.03em; }
+  p { margin-top: 12px; color: var(--muted); }
+  .ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+  .ways a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 4px;
+    font-weight: 600; text-decoration: none; border: 2px solid var(--ink);
+    transition: background-color var(--duration-fast) var(--ease-out-snappy);
+  }
+  .ways a:first-child { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .ways a:hover { background: var(--shallow); }
+  .ways a:first-child:hover { background: color-mix(in srgb, var(--accent) 84%, #000); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>The world is still being charted</h1>
+    <p>The boat is ready, but the waters beyond the pier aren’t drawn yet. Until then, everything is on the simple page.</p>
+    <nav class="ways" aria-label="Ways back">
+      <a href="../simple/">Read about me</a>
+      <a href="../">Back to the pier</a>
+    </nav>
+  </main>
+</body>
+</html>
