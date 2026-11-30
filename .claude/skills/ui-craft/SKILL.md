@@ -11,6 +11,8 @@ Motion and look come from `css/tokens.css`: durations, easings, the five type st
 
 New page designs are explored as directions side by side on a Design artifact canvas (https://claude.ai/artifact/HFoegnLz3fsaCLKrMQtQYy holds the simple page's) before any code is written; Christoffer picks one. The `design-taste-frontend` inspector is useful for catching real bugs on a built page, but its house rules lose to Christoffer's calls: the chart's edge scale, the sideways-scrolling chart insets and a page without photos are deliberate.
 
+Christoffer's calls on the pier: standing up is an obvious third way in, an outlined button with its key (Space), not a quiet link. Desktop has a Mouse look button that locks the pointer so the mouse turns the view like a first-person game; Esc, a panel or a step in gives the pointer back.
+
 Christoffer's calls on the simple page: no found landscape photos, no live time or sun widget, no text on coloured fields that are hard to read (the old green section). Lists that grow (projects) scroll sideways instead of lengthening the page. Anything that takes the visitor off the site sails: outside links are small boats, and Download CV is a container ship that unloads a box when clicked. Links within the page fly the signal flag of their first letter (P, W, S, C).
 
 DOM animation uses CSS transitions and keyframes. Animate only `transform` and `opacity` (plus colours for state changes); they stay smooth. Every motion respects `prefers-reduced-motion`: a global rule collapses durations, and transforms get an explicit reduced variant. 3D scenes read the same preference and calm their camera motion.

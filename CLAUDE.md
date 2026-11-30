@@ -13,10 +13,10 @@ Show who Christoffer is as a developer, in the feeling of his favourite place: t
 
 | Place | Address | Status |
 |---|---|---|
-| **Pier** | `/` | first version built, awaiting review |
+| **Pier** | `/` | walkable family land, step 1 of the world plan built, awaiting review |
 | **Simple page** | `/simple/` | sea chart design built, awaiting review |
 | **CV** | `/cv/`, exported to `cv.pdf` | design approved; more polish later |
-| **World** | `/world/` | placeholder page; design session pending |
+| **World** | `/world/` | placeholder page; plan agreed in [docs/world/concept-draft.md](docs/world/concept-draft.md) |
 
 Build order: design tokens → simple page → CV → pier → world. The old site is gone; git history has it.
 

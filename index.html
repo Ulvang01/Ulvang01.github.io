@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Christoffer Ulvang · The pier</title>
-<meta name="description" content="Christoffer Ulvang Thorvaldsen, software developer from Mosjøen, Helgeland. Sit down at the laptop to read about him, or set sail into the world." />
+<meta name="description" content="Christoffer Ulvang Thorvaldsen, software developer from Mosjøen, Helgeland. Sit down at the laptop to read about him, walk the cabin place, or set sail into the world." />
 <!-- Resolve the mood before first paint (key shared with js/mood.js): a stored pick, else the system setting. -->
 <script>var m;try{m=localStorage.getItem("ulvang-mood")}catch(e){}document.documentElement.dataset.mood=m||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,10 +44,19 @@
 
 <!-- The 3D pier draws here once it is ready; the postcard fades away underneath. -->
 <div class="scene" id="scene" aria-hidden="true"></div>
+<div class="crosshair" aria-hidden="true"></div>
 
 <header class="bar">
   <a class="wordmark" href="./">Ulvang</a>
   <div class="bar__actions">
+    <button class="icon-button" id="find-toggle" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="0.6"/><circle cx="4" cy="12" r="0.6"/><circle cx="4" cy="18" r="0.6"/></svg>
+      <span class="icon-button__label">Finds</span>
+    </button>
+    <button class="icon-button" id="look-toggle" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+      <span class="icon-button__label">Mouse look</span>
+    </button>
     <button class="icon-button" id="camera-toggle" hidden aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>
       <span class="icon-button__label" id="camera-label">Third person</span>
@@ -60,7 +69,7 @@
 
 <main class="intro" id="intro">
   <h1>Christoffer Ulvang</h1>
-  <p class="intro__lede">Software developer from Mosjøen, Helgeland. You’re on the pier: pick a way in.</p>
+  <p class="intro__lede">Software developer from Mosjøen, Helgeland. You’re on the pier. Sit down to read, set sail to explore, or stand up and walk the cabin place.</p>
   <!-- The pier's two choices. In 3D they float beside the laptop and the boat. -->
   <nav class="choices" aria-label="Choose a way in">
     <a class="choice" id="choice-sit" href="simple/">
@@ -72,6 +81,8 @@
       <span class="choice__what">Explore the world</span>
     </a>
   </nav>
+  <button class="stand-up" id="stand-up" type="button" hidden><span>Stand up and walk around</span><kbd>Space</kbd></button>
+  <p class="walk-hint" id="walk-hint"></p>
   <p class="status" id="status" role="status"></p>
 </main>
 
