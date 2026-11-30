@@ -1,19 +1,10 @@
 import { currentMood, setMood, onMoodChange } from "../js/mood.js";
+import { load, el, newestFirst } from "../js/content.js";
 
 document.documentElement.classList.add("js");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const behavior = () => (reduced.matches ? "auto" : "smooth");
 
-const el = (tag, attrs = {}, ...kids) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === "class") n.className = v;
-    else if (k === "text") n.textContent = v;
-    else n.setAttribute(k, v);
-  }
-  n.append(...kids.filter(Boolean));
-  return n;
-};
 const svg = (tag, attrs = {}) => {
   const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -106,16 +97,10 @@ function plotCourse() {
 plotCourse(); // drawn now so the course is there even if the content fails to load
 
 // ── Content ──
-const load = (name) => fetch(`../data/${name}.json`).then((r) => {
-  if (!r.ok) throw new Error(`${name}.json: ${r.status}`);
-  return r.json();
-});
-const startYear = (item) => parseInt(item.year, 10) || 0;
-const newestFirst = (a, b) => startYear(b) - startYear(a);
 
-let projects = [], roles = [], skills = [], education = [];
+let projects = [], roles = [], skills = [], education = [], profile = null;
 try {
-  [projects, roles, skills, education] = await Promise.all(["projects", "experience", "skills", "education"].map(load));
+  [projects, roles, skills, education, profile] = await Promise.all(["projects", "experience", "skills", "education", "profile"].map(load));
 } catch {
   // Say so where the projects would be; the CV still has everything.
   document.querySelector("#projects .waypoint").after(el("p", { class: "load-error", role: "alert" },
@@ -155,6 +140,9 @@ function passwordRow(password) {
     status,
   );
 }
+
+// About: from the shared profile, the same text the CV draws on.
+if (profile) document.getElementById("about-text").textContent = profile.about;
 
 const track = document.getElementById("project-track");
 const cards = [...projects].sort(newestFirst).map((p, i) =>

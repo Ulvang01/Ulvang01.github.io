@@ -4,23 +4,23 @@
         "location": "Trondheim",
         "year": "2025 — present",
         "org": "Tieto · Banktech ATM",
-        "description": "Working in the ATM section of Banktech Tieto, developing and maintaining software for banking infrastructure.",
+        "description": "Developing and maintaining software for banking infrastructure in the ATM section of Banktech.",
         "coords": "63°26′N"
     },
     {
-        "title": "Operator",
+        "title": "Operator (temporary)",
         "location": "Mosjøen",
-        "year": "2022 — 2025",
+        "year": "Mar 2022 — Jan 2025",
         "org": "Alcoa · Anode Factory",
-        "description": "Technical maintenance and robotics in a demanding industrial environment. Worked with advanced robots used in anode production alongside a close-knit team.",
+        "description": "Kept the baking furnaces of the anode factory running in a small bricklaying team, including operating and maintaining the robot that builds the furnace walls. Hot, physically demanding work where precision and teamwork mattered.",
         "coords": "65°50′N"
     },
     {
-        "title": "Sales Assistant",
+        "title": "Sales Assistant (part-time)",
         "location": "Mosjøen",
-        "year": "2020 — 2021",
+        "year": "Sep 2020 — Aug 2021",
         "org": "Elkjøp",
-        "description": "Customer service and sales within consumer electronics. Translated technical specifications into plain language for customers.",
+        "description": "Sales and customer service, mainly white goods: found what customers needed and explained technical specifications in plain language.",
         "coords": "65°50′N"
     }
 ]

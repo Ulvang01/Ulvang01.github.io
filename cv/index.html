@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CV · Christoffer Ulvang Thorvaldsen</title>
+<meta name="description" content="CV of Christoffer Ulvang Thorvaldsen, software developer in Trondheim." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap" />
+<link rel="stylesheet" href="../css/tokens.css" />
+<link rel="stylesheet" href="cv.css" />
+</head>
+<body>
+<!-- Screen only: the CV is the sheet below; this bar is never printed. -->
+<nav class="screen-bar" aria-label="CV">
+  <a href="../simple/">Back to the simple page</a>
+  <a class="screen-bar__download" href="../cv.pdf" download>Download PDF</a>
+</nav>
+
+<!-- One grid runs down the whole sheet: a narrow left column (labels, dates) and the content beside it. -->
+<main class="sheet" id="cv" aria-busy="true">
+  <header class="head">
+    <h1 id="name">Christoffer Ulvang Thorvaldsen</h1>
+    <p class="head__role" id="role"></p>
+    <dl class="head__facts" id="facts"></dl>
+  </header>
+
+  <section class="block" aria-labelledby="h-profile">
+    <h2 id="h-profile">Profile</h2>
+    <p class="summary" id="summary"></p>
+  </section>
+
+  <section class="block" aria-labelledby="h-work">
+    <h2 id="h-work">Experience</h2>
+    <div class="rows" id="work"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-education">
+    <h2 id="h-education">Education</h2>
+    <div class="rows" id="education"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-skills">
+    <h2 id="h-skills">Skills</h2>
+    <dl class="rows rows--pairs" id="skills"></dl>
+  </section>
+
+  <section class="block" aria-labelledby="h-projects">
+    <h2 id="h-projects">Selected projects</h2>
+    <div class="rows" id="projects"></div>
+  </section>
+
+  <section class="block" aria-labelledby="h-languages">
+    <h2 id="h-languages">Languages and competitions</h2>
+    <dl class="rows rows--pairs" id="languages"></dl>
+  </section>
+
+  <footer class="foot">
+    <p>References available on request.</p>
+    <p id="online"></p>
+  </footer>
+</main>
+
+<noscript><p class="noscript">This CV is filled in with JavaScript. Download the <a href="../cv.pdf">PDF version</a> instead.</p></noscript>
+<script type="module" src="cv.js"></script>
+</body>
+</html>

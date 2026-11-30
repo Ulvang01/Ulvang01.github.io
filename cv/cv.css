@@ -1,0 +1,87 @@
+/* The CV: built to be skimmed. One grid down the whole sheet: a narrow left column for
+   labels and dates, the content beside it. Always light; colours come from tokens.css (Day). */
+
+@page { size: A4; margin: 13mm 20mm; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+body {
+  --rail: 40mm;  /* the left column: labels and dates */
+  --gap: 6mm;
+  background: var(--shallow);
+  color: var(--ink);
+  font: 400 9.8pt/1.45 var(--font-text);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ── Screen: a bar above an A4 sheet ─────────────────────────────── */
+.screen-bar {
+  max-width: 210mm; margin: 0 auto; padding: 16px 0;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px;
+  font: 600 15px/1 var(--font-text);
+}
+.screen-bar a { display: inline-flex; align-items: center; min-height: 44px; }
+.screen-bar__download {
+  padding: 0 18px; background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out-snappy);
+}
+.screen-bar__download:hover { background: color-mix(in srgb, var(--accent) 84%, #000); }
+
+.sheet { max-width: 210mm; margin: 0 auto 48px; padding: 16mm 20mm; background: #fff; }
+.noscript { max-width: 210mm; margin: 0 auto; padding: 16px; }
+
+/* ── Head: name, current role, labelled facts ────────────────────── */
+.head { padding-bottom: 1mm; }
+.head h1 { font: 800 26pt/1.05 var(--font-display); letter-spacing: -0.02em; }
+.head__role { margin-top: 1.5mm; font: 600 13pt/1.3 var(--font-display); color: var(--accent); }
+.head__facts {
+  display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 1.5mm 4mm;
+  margin-top: 5mm; padding: 4mm 0; border-block: 1px solid var(--rule); font-size: 9.5pt;
+}
+.head__facts dt { color: var(--muted); }
+.head__facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ── Sections ─────────────────────────────────────────────────────── */
+.block { margin-top: 6.5mm; }
+h2 { font: 700 12.5pt/1.2 var(--font-display); margin-bottom: 3.5mm; break-after: avoid; }
+.summary { max-width: 60em; }
+
+/* Rows share the sheet's grid: when on the left, what on the right. */
+.rows { display: grid; gap: 3.5mm; }
+.row { display: grid; grid-template-columns: var(--rail) 1fr; gap: 0 var(--gap); break-inside: avoid; }
+.row__when { white-space: nowrap; font-size: 9.5pt; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 0.6mm; }
+.row h3 { font: 700 11pt/1.3 var(--font-display); }
+.row__where { font-size: 9.5pt; color: var(--muted); }
+.row__what { margin-top: 1mm; }
+
+/* Label → value pairs on the same grid: skills by group, languages by level. */
+.rows--pairs { grid-template-columns: var(--rail) 1fr; gap: 2mm var(--gap); break-inside: avoid; }
+.rows--pairs dt { font-weight: 600; white-space: nowrap; }
+.rows--pairs dd { margin: 0; }
+
+.foot {
+  margin-top: 9mm; padding-top: 3mm; border-top: 1px solid var(--rule);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2mm 6mm; font-size: 9.5pt; color: var(--muted);
+}
+
+/* ── Phones: the sheet becomes the page, the grid one column ─────── */
+@media (max-width: 640px) {
+  body { font-size: 15px; background: #fff; }
+  .screen-bar { padding: 8px 20px; }
+  .sheet { padding: 12px 20px 40px; margin: 0; }
+  .head__facts { grid-template-columns: auto 1fr; }
+  .row, .rows--pairs { grid-template-columns: 1fr; }
+  .rows--pairs dd { margin-bottom: 2mm; }
+  .row__when { padding-top: 0; }
+}
+
+/* ── Print: just the sheet ───────────────────────────────────────── */
+@media print {
+  body { background: #fff; }
+  .screen-bar, .noscript { display: none; }
+  .sheet { max-width: none; margin: 0; padding: 0; }
+  a { text-decoration: none; }
+}

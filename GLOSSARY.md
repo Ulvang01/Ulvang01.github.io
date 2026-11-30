@@ -108,6 +108,10 @@ _Avoid_: dark theme
 The single body of facts about Christoffer that the simple page, the CV and the world all present.
 _Avoid_: copy, text
 
+**Profile**:
+The part of the content about Christoffer himself: summary, about text, contact, languages and other merits.
+_Avoid_: bio, personal info
+
 **CV**:
 The print-designed document version of the content; the downloadable PDF is its export.
 _Avoid_: resume, CV page (when meaning the simple page)
