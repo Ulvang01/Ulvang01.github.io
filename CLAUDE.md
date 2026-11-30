@@ -13,12 +13,12 @@ Show who Christoffer is as a developer, in the feeling of his favourite place: t
 
 | Place | Address | Status |
 |---|---|---|
-| **Pier** | `/` | after the CV; the old landing page is still there until then |
+| **Pier** | `/` | walkable family land, step 1 of the world plan built, awaiting review |
 | **Simple page** | `/simple/` | sea chart design built, awaiting review |
 | **CV** | `/cv/`, exported to `cv.pdf` | design approved; more polish later |
-| **World** | `/world/` | on hold until Christoffer's design session |
+| **World** | `/world/` | placeholder page; plan agreed in [docs/world/concept-draft.md](docs/world/concept-draft.md) |
 
-Build order: design tokens → simple page → CV → pier → world.
+Build order: design tokens → simple page → CV → pier → world. The old site is gone; git history has it.
 
 The public CV and site never carry a home address, phone number or references' contact details; "References available on request" stands in.
 
@@ -27,7 +27,6 @@ The public CV and site never carry a home address, phone number or references' c
 - **Plain web platform**: no framework, no build step, three.js by import map. Why: [ADR 0001](docs/adr/0001-plain-web-platform.md).
 - **One content source**: the simple page, the CV and the world render from the same **content** in `data/`. Changing content never means touching markup. After a content change, rerun the CV export with `node scripts/export-cv.mjs` ([ADR 0002](docs/adr/0002-cv-pdf-exported-from-page.md)). Shared loading and DOM helpers live in `js/content.js`.
 - **3D is optional**: the **postcard** stands in when 3D can't run, and all content is reachable on the simple page.
-- Dev-only settings must be reverted for production by `scripts/patch-prod.mjs`, which the deploy workflow runs.
 
 Hard-to-reverse decisions live in [docs/adr/](docs/adr/). Reference photos of the **cabin place** are in `reference/` (local only, git-ignored).
 

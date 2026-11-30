@@ -1,73 +1,91 @@
 <!doctype html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Ulvang</title>
-        <link rel="stylesheet" href="css/base.css" />
-        <link rel="stylesheet" href="css/choice.css" />
-    </head>
-    <body>
-        <div class="layout">
-            <header class="site-header">
-                <h1 class="site-header__name">
-                    Christopher Ulvang Thorvaldsen
-                </h1>
-                <p class="site-header__tagline">
-                    Welcome. Two worlds await — pick your side.
-                </p>
-            </header>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christoffer Ulvang · The pier</title>
+<meta name="description" content="Christoffer Ulvang Thorvaldsen, software developer from Mosjøen, Helgeland. Sit down at the laptop to read about him, walk the cabin place, or set sail into the world." />
+<!-- Resolve the mood before first paint (key shared with js/mood.js): a stored pick, else the system setting. -->
+<script>var m;try{m=localStorage.getItem("ulvang-mood")}catch(e){}document.documentElement.dataset.mood=m||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="pier/pier.css" />
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+</script>
+</head>
+<body>
+<!-- The postcard: a flat drawing of the pier with the same two choices. It shows while the
+     3D pier loads, and stays when 3D can't run. Everything here works without JavaScript. -->
+<div class="postcard" id="postcard" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <rect class="pc-sky" width="1600" height="900"/>
+    <path class="pc-far" d="M0 470 L180 430 L300 455 L420 380 L470 300 L520 360 L560 330 L640 420 L800 440 L980 410 L1060 350 L1100 390 L1180 300 L1230 370 L1320 420 L1600 440 V520 H0 Z"/>
+    <rect class="pc-water" y="500" width="1600" height="400"/>
+    <path class="pc-land" d="M0 470 C120 480 220 520 300 560 C360 590 380 640 360 700 L320 900 H0 Z"/>
+    <path class="pc-boathouse" d="M150 470 L215 430 L280 470 V530 H150 Z"/>
+    <path class="pc-roof" d="M140 474 L215 424 L290 474 L280 480 L215 437 L150 480 Z"/>
+    <g class="pc-rocks"><ellipse cx="420" cy="612" rx="40" ry="16"/><ellipse cx="480" cy="600" rx="34" ry="14"/><ellipse cx="535" cy="592" rx="30" ry="12"/><ellipse cx="585" cy="586" rx="24" ry="10"/></g>
+    <path class="pc-pier" d="M700 900 L760 560 H880 L960 900 Z"/>
+    <g class="pc-post"><rect x="752" y="560" width="10" height="70"/><rect x="872" y="560" width="10" height="70"/></g>
+    <path class="pc-boat" d="M990 640 H1210 L1180 690 H1020 Z"/>
+    <path class="pc-boat-top" d="M1040 640 V610 H1110 V640 Z"/>
+    <rect class="pc-table" x="740" y="610" width="150" height="14"/>
+    <path class="pc-laptop" d="M780 610 L795 560 H855 L846 610 Z"/>
+  </svg>
+</div>
 
-            <main class="portals">
-                <a class="portal" href="experience/">
-                    <div class="portal__preview">
-                        <iframe
-                            src="experience/"
-                            tabindex="-1"
-                            aria-hidden="true"
-                        ></iframe>
-                    </div>
-                    <div class="portal__vignette"></div>
-                    <div class="portal__content">
-                        <span class="portal__eyebrow"
-                            >Enter the experience</span
-                        >
-                        <h2 class="portal__title">The Craft</h2>
-                        <p class="portal__body">
-                            Step into an interactive world built from code and
-                            pixels. A living showcase of rendering, simulation,
-                            and creative engineering.
-                        </p>
-                        <span class="portal__cta">Step through →</span>
-                    </div>
-                </a>
+<!-- The 3D pier draws here once it is ready; the postcard fades away underneath. -->
+<div class="scene" id="scene" aria-hidden="true"></div>
+<div class="crosshair" aria-hidden="true"></div>
 
-                <div class="portals__divider"></div>
+<header class="bar">
+  <a class="wordmark" href="./">Ulvang</a>
+  <div class="bar__actions">
+    <button class="icon-button" id="find-toggle" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="0.6"/><circle cx="4" cy="12" r="0.6"/><circle cx="4" cy="18" r="0.6"/></svg>
+      <span class="icon-button__label">Finds</span>
+    </button>
+    <button class="icon-button" id="look-toggle" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>
+      <span class="icon-button__label">Mouse look</span>
+    </button>
+    <button class="icon-button" id="camera-toggle" hidden aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/></svg>
+      <span class="icon-button__label" id="camera-label">Third person</span>
+    </button>
+    <button class="icon-button" id="mood-toggle" aria-label="Switch to Night">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g class="mood__sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="mood__moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5Z"/></svg>
+    </button>
+  </div>
+</header>
 
-                <a class="portal" href="informational/">
-                    <div class="portal__preview">
-                        <iframe
-                            src="informational/"
-                            tabindex="-1"
-                            aria-hidden="true"
-                        ></iframe>
-                    </div>
-                    <div class="portal__vignette"></div>
-                    <div class="portal__content">
-                        <span class="portal__eyebrow"
-                            >The straightforward path</span
-                        >
-                        <h2 class="portal__title">The Portfolio</h2>
-                        <p class="portal__body">
-                            Clear, readable, no theatrics. Skills, projects, and
-                            contact. Everything you need to know, exactly where
-                            you'd expect it.
-                        </p>
-                        <span class="portal__cta">Enter here →</span>
-                    </div>
-                </a>
-            </main>
-        </div>
-        <script src="./choice.js" type="module"></script>
-    </body>
+<main class="intro" id="intro">
+  <h1>Christoffer Ulvang</h1>
+  <p class="intro__lede">Software developer from Mosjøen, Helgeland. You’re on the pier. Sit down to read, set sail to explore, or stand up and walk the cabin place.</p>
+  <!-- The pier's two choices. In 3D they float beside the laptop and the boat. -->
+  <nav class="choices" aria-label="Choose a way in">
+    <a class="choice" id="choice-sit" href="simple/">
+      <span class="choice__verb">Sit down</span>
+      <span class="choice__what">Read about me</span>
+    </a>
+    <a class="choice" id="choice-sail" href="world/">
+      <span class="choice__verb">Set sail</span>
+      <span class="choice__what">Explore the world</span>
+    </a>
+  </nav>
+  <button class="stand-up" id="stand-up" type="button" hidden><span>Stand up and walk around</span><kbd>Space</kbd></button>
+  <p class="walk-hint" id="walk-hint"></p>
+  <p class="status" id="status" role="status"></p>
+</main>
+
+<script type="module" src="pier/pier.js"></script>
+</body>
 </html>

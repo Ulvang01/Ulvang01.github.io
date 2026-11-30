@@ -1,0 +1,5 @@
+# Built things are modelled in Blender from scripts; the land stays code
+
+Hand-built things in the 3D places (the floating dock and gangway first; boats, naust and rocks as they are redone) are modelled in Blender by Python scripts in `scripts/blender/`, run through the Blender MCP, and exported as `.glb` files to `assets/models/`, which are committed and loaded with three.js's GLTFLoader. The ground itself stays a height function in code (`pier/land.js`): the family land is too big to model by hand, and walking, the tide and the world all read the same function.
+
+We chose scripts over saved `.blend` files so every model can be read, reviewed and rebuilt from the repo, and so the numbers a script shares with the walker (a dock's height, a gangway's slope) sit in plain text beside the code that uses them. The site stays build-free (ADR 0001): exporting is a development step like the CV export, and the cost is the same: after changing a model script, rerun it in Blender and hand over the new `.glb` with the change.

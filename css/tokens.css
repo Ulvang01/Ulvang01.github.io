@@ -54,6 +54,10 @@
   --flag-yellow: #ffd166;
   --flag-green: #2f6a35;
 
+  /* Pier and world materials (also read by the 3D scenes). */
+  --wood: #8b6a4c;
+  --sky: #cfe3f0;
+
   color-scheme: light;
 }
 
@@ -72,6 +76,8 @@
   --accent: #ffb347;       /* the pier lamp */
   --accent-ink: #1a1206;
   --focus: #ffb347;
+  --wood: #4f3d2e;
+  --sky: #0d1a2c;
 
   color-scheme: dark;
 }

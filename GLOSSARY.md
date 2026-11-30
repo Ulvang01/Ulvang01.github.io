@@ -9,8 +9,8 @@ One of the three destinations a visitor can be in: the pier, the simple page or 
 _Avoid_: page (the world is not one), screen, section
 
 **Pier**:
-The place every visitor arrives at: a 3D scene of a pier at the cabin place, with a laptop on a table and a boat moored alongside. It offers exactly two choices, sit down or set sail.
-_Avoid_: landing page, home page, choice page
+The place every visitor arrives at: a 3D scene of a pier at the cabin place, with a laptop on a table and a boat moored alongside, and the family land around it that the visitor can stand up and walk. It offers exactly two choices, sit down or set sail.
+_Avoid_: landing page, home page, choice page, the land (as a separate place)
 
 **Simple page**:
 The place that presents the content for reading on screen: a clean website, reached by sitting down at the laptop or directly by its own address.
@@ -63,8 +63,12 @@ _Avoid_: perspective, POV
 ## Look and mood
 
 **Cabin place**:
-The real place by the Ulvang fjord near Sandnessjøen that the pier and the world are drawn from.
+The real place by Ulvangsfjorden near Sandnessjøen that the pier and the world are drawn from.
 _Avoid_: hytte, home, the cabin
+
+**Family land**:
+The part of the cabin place whose cabins and naust belong to Christoffer's family; it is where the visitor can walk on the pier.
+_Avoid_: the property, the plot, the map
 
 **Chart**:
 The look of the simple page: a sea chart the visitor follows downwards, from the departure at Mosjøen to the harbour.
@@ -83,7 +87,7 @@ A project shown as a small framed piece of chart; the insets sit in a row along 
 _Avoid_: project card, tile
 
 **Harbour**:
-Where the course ends: the contact part of the simple page.
+Where the contact lives: the end of the course on the simple page, and the mailbox by the pier on the family land.
 _Avoid_: footer, contact section
 
 **Landmark**:
@@ -136,11 +140,29 @@ _Avoid_: category, tag
 A course of study Christoffer has completed or is taking, with institution and dates.
 _Avoid_: degree, school
 
+## Finding things
+
+**Find**:
+A thing on the family land or in the world that holds one piece of content, such as a project.
+_Avoid_: item, pickup, hotspot, interactable
+
+**Panel**:
+The calm card that opens when the visitor uses a find, showing that piece of content as text.
+_Avoid_: popup, modal, tooltip
+
+**Find list**:
+The plain list of every find, so each one can be reached without steering.
+_Avoid_: menu, inventory, index
+
 ## The world
 
 **Zone**:
 An area of the world that holds one part of the content.
 _Avoid_: level, district, section
+
+**Charting**:
+Inking each zone onto the world's chart as the visitor reaches it; the world's only goal.
+_Avoid_: achievements, progress, map unlock
 
 **Secret**:
 A hidden interaction or place the visitor can stumble on, rewarding exploration rather than explaining anything.

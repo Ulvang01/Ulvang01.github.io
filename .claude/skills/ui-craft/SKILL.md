@@ -11,6 +11,8 @@ Motion and look come from `css/tokens.css`: durations, easings, the five type st
 
 New page designs are explored as directions side by side on a Design artifact canvas (https://claude.ai/artifact/HFoegnLz3fsaCLKrMQtQYy holds the simple page's) before any code is written; Christoffer picks one. The `design-taste-frontend` inspector is useful for catching real bugs on a built page, but its house rules lose to Christoffer's calls: the chart's edge scale, the sideways-scrolling chart insets and a page without photos are deliberate.
 
+Christoffer's calls on the pier: standing up is an obvious third way in, an outlined button with its key (Space), not a quiet link. Desktop has a Mouse look button that locks the pointer so the mouse turns the view like a first-person game; Esc, a panel or a step in gives the pointer back.
+
 Christoffer's calls on the simple page: no found landscape photos, no live time or sun widget, no text on coloured fields that are hard to read (the old green section). Lists that grow (projects) scroll sideways instead of lengthening the page. Anything that takes the visitor off the site sails: outside links are small boats, and Download CV is a container ship that unloads a box when clicked. Links within the page fly the signal flag of their first letter (P, W, S, C).
 
 DOM animation uses CSS transitions and keyframes. Animate only `transform` and `opacity` (plus colours for state changes); they stay smooth. Every motion respects `prefers-reduced-motion`: a global rule collapses durations, and transforms get an explicit reduced variant. 3D scenes read the same preference and calm their camera motion.
@@ -18,7 +20,7 @@ DOM animation uses CSS transitions and keyframes. Animate only `transform` and `
 ## Motion
 
 - **Snappy timing**: micro-interactions (hover, press, toggle) take 100–150ms; small enter/leave 150–220ms; panels and dialogs 220–320ms; page-level 400ms max. A UI waits on nobody's animation.
-- **The one exception**: the **step in** (and its reverse, the **step out**) runs 800–1000ms on a curved camera path with a slight anticipation pull-back. A click or key press skips it to the end; reduced motion turns it into a short crossfade. Nothing else gets this exception.
+- **The one exception**: the **step in** (and its reverse, the **step out**) runs 800–1000ms on a curved camera path with a slight anticipation pull-back. **Set sail** is the long form of it, by Christoffer's call: the character stands, walks to the boat and steps aboard (about 4s). Both are skipped to the end by a click or a key press; reduced motion turns them into a short crossfade. Nothing else gets this exception.
 - **Slow in, slow out**: everything eases. Entering elements use `--ease-out-snappy` (fast start, soft landing); moves within the screen use `--ease-in-out-smooth`. Linear is only for progress bars and spinners.
 - **Squash and stretch**: a press compresses slightly, `scale(0.97)` on `:active`. The squash is felt more than seen; keep it at 0.95 or above.
 - **Anticipation**: a large move gets a tiny wind-up first (`--ease-anticipate`, a 2–4px pull back), so the eye knows where it's going. Small UI skips it.
