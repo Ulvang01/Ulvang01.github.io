@@ -1,0 +1,47 @@
+{
+    "name": "Christoffer Ulvang Thorvaldsen",
+    "title": "Software developer",
+    "from": "Mosjøen, Helgeland",
+    "location": "Trondheim, Norway",
+    "email": "christoffer@ulvang.dev",
+    "links": [
+        {
+            "label": "GitHub",
+            "url": "https://github.com/Ulvang01"
+        },
+        {
+            "label": "GitHub (work)",
+            "url": "https://github.com/ulvanchr"
+        },
+        {
+            "label": "LinkedIn",
+            "url": "https://www.linkedin.com/in/christoffer-ulvang-thorvaldsen-29b07925b/"
+        },
+        {
+            "label": "Website",
+            "url": "https://ulvang01.github.io/simple/"
+        }
+    ],
+    "about": "I’ve been programming since 2015, when I started out making games. Today I’m a junior developer at Tieto in Trondheim, on software for banking infrastructure. Before that I spent three years keeping industrial robots running at Alcoa’s anode factory in Mosjøen, while finishing a bachelor in Informatics at NTNU.",
+    "summary": "Software developer at Tieto in Trondheim, building software for banking infrastructure. Bachelor in Informatics from NTNU (2025), programming since 2015. Strongest in Java, JavaScript and Kotlin, with C#/Unity from game development. At home in backend, frontend and games, and used to teamwork from both software projects and three years of industrial maintenance.",
+    "languages": [
+        {
+            "name": "Norwegian",
+            "level": "Native"
+        },
+        {
+            "name": "English",
+            "level": "Fluent, written and spoken"
+        },
+        {
+            "name": "German",
+            "level": "Good written, conversational spoken (A2 certificate)"
+        }
+    ],
+    "merits": [
+        {
+            "title": "Abel Competition and Chemistry Olympiad",
+            "text": "Competed in both national competitions in upper secondary school, with the stronger result in the Abel Competition (mathematics)."
+        }
+    ]
+}
