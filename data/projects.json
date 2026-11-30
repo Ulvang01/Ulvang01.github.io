@@ -1,37 +1,69 @@
 [
     {
-        "category": "featured",
-        "title": "Personal Website",
-        "description": "A portfolio website built to showcase my skills and projects.",
-        "languages": ["HTML", "CSS", "JavaScript"],
-        "link": "https://github.com/Ulvang01/Ulvang01.github.io"
+        "title": "This site",
+        "description": "A pier on the Helgeland coast, built in three.js, with a laptop you can sit down at and a boat you can take out. The page you are reading is the laptop screen.",
+        "link": "https://github.com/Ulvang01/Ulvang01.github.io",
+        "kind": "Web",
+        "year": "2026",
+        "featured": true,
+        "technologies": [
+            "JavaScript",
+            "three.js",
+            "HTML",
+            "CSS"
+        ]
     },
     {
-        "category": "featured",
-        "title": "Color Ocean — WebTek Project",
+        "title": "Color Ocean",
         "description": "A web technology project for IT2805. My primary role was the Color Scheme and Gradient Generator (ColorGen) — dynamic color generation with an intuitive user interface.",
-        "languages": ["HTML", "CSS", "JavaScript"],
-        "link": "https://github.com/Ulvang01/WebTekProject"
+        "link": "https://github.com/Ulvang01/WebTekProject",
+        "kind": "Web, team",
+        "year": "2022",
+        "featured": true,
+        "technologies": [
+            "HTML",
+            "CSS",
+            "JavaScript"
+        ]
     },
     {
-        "category": "featured",
-        "title": "TDT4140 Software Engineering (2024)",
+        "title": "Game finder",
         "description": "An ice-breaker game finder where users can sort, favourite, and add games. Built for the TDT4140 Software Engineering course.",
-        "languages": ["Java", "Spring Boot", "TypeScript", "React", "SQLite"],
-        "link": "https://github.com/Ulvang01/TDT4140-Software-Engineering-2024"
+        "link": "https://github.com/ulvanchr/TDT4140---Software-Engineering-2024-",
+        "kind": "Full-stack, team",
+        "year": "2024",
+        "featured": true,
+        "technologies": [
+            "Java",
+            "Spring Boot",
+            "TypeScript",
+            "React",
+            "SQLite"
+        ]
     },
     {
-        "category": "unity",
         "title": "Wake Up",
-        "description": "A darkly humorous, cinematic horror experience set in the Oval Office — created during a game jam with Konrad Larsen and Thomas Price-Engen. Password to the link: 'biden'.",
-        "languages": ["C#", "Unity"],
-        "link": "https://greatlemi.itch.io/wake-up"
+        "description": "A darkly humorous, cinematic horror experience set in the Oval Office — created during a game jam with Konrad Larsen and Thomas Price-Engen.",
+        "link": "https://greatlemi.itch.io/wake-up",
+        "kind": "Game jam",
+        "year": "2022",
+        "featured": false,
+        "technologies": [
+            "C#",
+            "Unity"
+        ],
+        "password": "biden"
     },
     {
-        "category": "unity",
         "title": "Hotline Fana",
         "description": "A top-down shooter inspired by Hotline Miami, set inside our own school at Fana using 3D scans of the building provided by Tobias Fehn.",
-        "languages": ["C#", "Unity"],
-        "link": "https://tehepikdok.itch.io/hotline-fana-zombie-invasion"
+        "link": "https://tehepikdok.itch.io/hotline-fana-zombie-invasion",
+        "kind": "Game",
+        "year": "2022",
+        "featured": false,
+        "technologies": [
+            "C#",
+            "Unity"
+        ]
     }
 ]

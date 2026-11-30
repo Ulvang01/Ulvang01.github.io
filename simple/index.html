@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christoffer Ulvang · Software developer</title>
+<meta name="description" content="Christoffer Ulvang Thorvaldsen, software developer from Mosjøen, Helgeland. Projects, work, skills, education and contact." />
+<!-- Resolve the mood before first paint (key shared with js/mood.js): a stored pick, else the system setting. -->
+<script>var m;try{m=localStorage.getItem("ulvang-mood")}catch(e){}document.documentElement.dataset.mood=m||(matchMedia("(prefers-color-scheme: dark)").matches?"night":"day")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;display=swap" />
+<link rel="stylesheet" href="../css/tokens.css" />
+<link rel="stylesheet" href="simple.css" />
+</head>
+<body>
+<a class="skip" href="#about">Skip to content</a>
+<div class="chart">
+  <div class="rail rail--left" aria-hidden="true"></div>
+  <div class="rail rail--right" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="wordmark" href="#top">Ulvang</a>
+    <nav class="bar__nav" aria-label="Sections">
+      <button class="bar__menu" id="menu-button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul id="nav-links">
+        <!-- Each section flies its signal-flag letter: P, W, S, C. -->
+        <li><a href="#projects"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect class="f-blue" width="30" height="20"/><rect class="f-white" x="10" y="6.5" width="10" height="7"/></svg>Projects</a></li>
+        <li><a href="#work"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect class="f-blue" width="30" height="20"/><rect class="f-white" x="5" y="3.5" width="20" height="13"/><rect class="f-red" x="10" y="7" width="10" height="6"/></svg>Work</a></li>
+        <li><a href="#skills"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect class="f-white" width="30" height="20"/><rect class="f-blue" x="10" y="6.5" width="10" height="7"/></svg>Skills</a></li>
+        <li><a href="#harbour"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect class="f-blue" width="30" height="20"/><rect class="f-white" y="4" width="30" height="12"/><rect class="f-red" y="8" width="30" height="4"/></svg>Contact</a></li>
+      </ul>
+    </nav>
+    <div class="bar__actions">
+      <button class="icon-button" id="mood-toggle" aria-label="Switch to Night">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="mood__sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g><path class="mood__moon" d="M15.5 3.5a8.5 8.5 0 1 0 5 13.4A7 7 0 0 1 15.5 3.5Z"/></svg>
+      </button>
+      <!-- Leaves the site with a file, so it sails: a container ship that unloads a box when clicked. -->
+      <a class="ship" id="cv-ship" href="../cv.pdf" download>
+        <span class="ship__deck" aria-hidden="true"><i></i><i></i><i></i><i></i><b class="ship__bridge"></b></span>
+        <span class="ship__hull"><span class="long">Download&nbsp;</span>CV</span>
+      </a>
+      <a class="icon-button shutdown" id="shutdown" href="../" aria-label="Shut down: return to the pier">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- The chart's title block, and the coast the course leaves from. -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="cartouche">
+        <p class="cartouche__kicker">Chart of a career, 2015 to today</p>
+        <h1 id="hero-title">Christoffer Ulvang</h1>
+        <p class="cartouche__lede">Software developer from Mosjøen, Helgeland. Banking systems by day; games and 3D by night.</p>
+        <dl class="cartouche__notes">
+          <dt>Departure</dt><dd>Mosjøen, 65°50′N 13°12′E</dd>
+          <dt>Moored in</dt><dd>Trondheim, 63°26′N 10°24′E</dd>
+          <dt>Plotted</dt><dd>Follow the red course down the chart</dd>
+        </dl>
+      </div>
+      <!-- Traced loosely from the real map: Alsten with Sandnessjøen offshore, Dønna and Herøy to the west,
+           and Vefsnfjorden winding south-east from the Alsten strait to Mosjøen, well inland. -->
+      <svg class="hero__coast" aria-hidden="true" viewBox="0 0 760 600" preserveAspectRatio="xMaxYMax meet">
+        <g class="c-contour">
+          <path d="M330 0 C300 80 250 160 230 230 C215 290 262 340 262 400 C252 470 237 540 227 600"/>
+          <path d="M262 0 C232 80 182 160 162 230 C147 290 192 340 192 400 C182 470 167 540 157 600"/>
+        </g>
+        <g transform="translate(81 0) scale(0.7884)">
+          <g class="c-coastline">
+            <path class="c-land" d="M861 0 H560 C535 70 470 140 452 198 C468 238 492 252 505 262 C490 290 475 310 470 330 C440 360 380 400 360 430 C340 460 320 480 330 500 C310 540 300 590 290 620 C280 680 275 720 270 761 H861 Z"/>
+            <path class="c-land" d="M290 402 C300 370 330 330 370 300 C400 280 430 262 457 256 C452 276 422 300 397 326 C362 360 332 390 302 414 Z"/>
+            <path class="c-land" d="M252 252 C268 200 318 122 360 96 C376 140 362 200 332 250 C302 282 262 290 252 252 Z"/>
+            <path class="c-land" d="M222 330 C232 318 252 322 250 336 C246 348 226 346 222 330 Z M196 372 C204 362 222 366 220 378 C214 390 198 386 196 372 Z M240 300 C246 292 260 296 258 306 C254 314 242 312 240 300 Z M416 52 C440 30 476 36 470 64 C462 88 424 84 416 52 Z M470 128 C484 116 508 122 504 140 C498 156 474 150 470 128 Z"/>
+          </g>
+          <defs><path id="fjord" d="M462 318 C500 334 540 350 565 380 C585 405 592 430 600 470"/></defs>
+          <use href="#fjord" class="c-fjord-shallow"/>
+          <use href="#fjord" class="c-fjord"/>
+          <g class="c-land-ink" opacity="0.45">
+            <path d="M650 560 L690 500 L716 548 L752 484 L800 580 Z"/>
+            <path d="M690 250 L726 200 L758 254 Z"/>
+            <path d="M330 372 L352 336 L370 362 Z"/>
+          </g>
+        </g>
+        <text class="c-land-ink c-label" x="570" y="377">Mosjøen</text>
+        <circle class="c-ink" cx="377" cy="233" r="4"/>
+        <text class="c-place c-ink" x="368" y="226" text-anchor="end">Sandnessjøen</text>
+        <text class="c-land-ink c-place" x="566" y="292" transform="rotate(58 566 292)">Vefsnfjorden</text>
+        <g class="c-sounding">
+          <text x="80" y="90">48</text><text x="180" y="190">31</text><text x="205" y="360">12</text><text x="70" y="540">57</text><text x="215" y="500">9</text>
+        </g>
+        <g class="c-rose" transform="translate(110 400)">
+          <circle r="44"/><circle r="36" stroke-dasharray="2 4"/>
+          <path class="c-rose__body" d="M0 -58 L8 0 L0 58 L-8 0 Z M-58 0 L0 -8 L58 0 L0 8 Z"/>
+          <path class="c-rose__north" d="M0 -58 L8 0 L-8 0 Z"/>
+        </g>
+        <text class="c-rose__n" x="104" y="332">N</text>
+        <path class="c-course" d="M554 371 C551 348 546 322 526 300 C510 282 484 266 448 256 C425 262 400 290 365 316 C330 342 300 380 285 430 C272 480 250 550 250 600"/>
+        <circle class="c-departure" cx="554" cy="371" r="8"/>
+        <circle id="course-exit" cx="250" cy="600" r="0.5"/>
+      </svg>
+    </section>
+
+    <div class="leg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for About me</p></div>
+
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="waypoint reveal" style="--at: 12%"><h2 id="about-title">About me</h2></div>
+      <div class="shallows reveal" style="--at: 12%">
+        <p>I’ve been programming since 2015, when I started out making games. Today I’m a junior developer at Tieto in Trondheim, on software for banking infrastructure. Before that I spent three years keeping industrial robots running at Alcoa’s anode factory in Mosjøen, while finishing a bachelor in Informatics at NTNU.</p>
+      </div>
+    </section>
+
+    <div class="leg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for Projects</p></div>
+
+    <!-- Projects: chart insets along the course, scrolling sideways. -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="waypoint waypoint--center reveal"><h2 id="projects-title">Things I’ve built</h2></div>
+      <div class="track-controls reveal">
+        <button class="track-button" id="track-prev" aria-label="Previous projects" aria-controls="project-track-scroller">‹</button>
+        <p id="track-status">Scroll sideways along the course</p>
+        <button class="track-button" id="track-next" aria-label="Next projects" aria-controls="project-track-scroller">›</button>
+      </div>
+      <div class="track reveal" id="project-track-scroller" tabindex="0" role="region" aria-label="Projects, scrolls sideways">
+        <ol class="track__list course-row" id="project-track"></ol>
+      </div>
+    </section>
+
+    <div class="leg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for Work</p></div>
+
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="waypoint reveal" style="--at: 8%"><h2 id="work-title">Work: ports of call</h2></div>
+      <div class="ports" tabindex="0" role="region" aria-label="Work, newest first">
+        <ol class="ports__list course-row" id="role-list"></ol>
+      </div>
+    </section>
+
+    <div class="leg" aria-hidden="true" data-from="row"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for Skills</p></div>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="waypoint reveal" style="--at: 56%"><h2 id="skills-title">Skills: soundings</h2></div>
+      <div class="soundings" id="skill-groups"></div>
+    </section>
+
+    <div class="leg" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for Education</p></div>
+
+    <section class="section" id="education" aria-labelledby="education-title">
+      <div class="waypoint reveal" style="--at: 24%"><h2 id="education-title">Education</h2></div>
+      <div class="ports" tabindex="0" role="region" aria-label="Education, newest first">
+        <ol class="ports__list course-row" id="education-list"></ol>
+      </div>
+    </section>
+
+    <div class="leg" aria-hidden="true" data-from="row"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path/></svg><p>steer for harbour</p></div>
+  </main>
+
+  <!-- The course ends in harbour. -->
+  <footer class="harbour" id="harbour" aria-labelledby="harbour-title">
+    <svg class="harbour__swell" aria-hidden="true" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 40 C240 10 480 70 720 40 S1200 10 1440 40"/>
+      <path d="M0 72 C240 42 480 102 720 72 S1200 42 1440 72"/>
+      <path d="M0 104 C240 74 480 134 720 104 S1200 74 1440 104"/>
+    </svg>
+    <svg class="harbour__anchor reveal" aria-hidden="true" viewBox="0 0 56 64"><circle class="harbour__buoy" cx="28" cy="32" r="27"/><circle cx="28" cy="18" r="4"/><path d="M28 22v26M18 28h20M14 38c2 8 8 12 14 12s12-4 14-12"/></svg>
+    <div class="harbour__grid">
+      <div class="harbour__main reveal">
+        <h2 id="harbour-title">Harbour</h2>
+        <p class="harbour__lede">Write about a role, a project, or a good boat route.</p>
+        <a class="harbour__email" href="mailto:christoffer@ulvang.dev">christoffer@ulvang.dev</a>
+      </div>
+      <div class="harbour__side reveal">
+        <p class="harbour__label">Elsewhere</p>
+        <!-- Links that leave the site ride in small boats. -->
+        <ul class="harbour__links">
+          <li><a class="boat" href="https://github.com/Ulvang01" rel="noopener"><span class="boat__sail" aria-hidden="true"></span>GitHub</a></li>
+          <li><a class="boat" href="https://github.com/ulvanchr" rel="noopener"><span class="boat__sail" aria-hidden="true"></span>GitHub (work)</a></li>
+          <li><a class="boat" href="https://www.linkedin.com/in/christoffer-ulvang-thorvaldsen-29b07925b/" rel="noopener"><span class="boat__sail" aria-hidden="true"></span>LinkedIn</a></li>
+          <li><a class="boat" href="../cv.pdf" download><span class="boat__sail" aria-hidden="true"></span>CV as PDF</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="harbour__legal">
+      <p>Moored in Trondheim, 63°26′N 10°24′E</p>
+      <p>© 2026 Christoffer Ulvang Thorvaldsen · <a href="../">Return to the pier</a></p>
+    </div>
+  </footer>
+</div>
+
+<noscript><p class="noscript">This page fills in its projects, work, skills and education with JavaScript. The <a href="../cv.pdf">CV as a PDF</a> has everything in one file.</p></noscript>
+<script type="module" src="simple.js"></script>
+</body>
+</html>
