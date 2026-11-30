@@ -180,9 +180,20 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border: 3px solid var(--accent);
 }
 
+/* The shallows: a soft blob of shallow water behind the text. The blob is drawn larger than
+   the text box (an ellipse only holds a rectangle when it reaches past its corners), so the
+   words never run out over its edge. */
 .shallows {
-  margin: 24px 0 0 calc(var(--at, 0%) * var(--spread)); max-width: 780px; padding: 56px 64px;
-  background: var(--shallow); border-radius: 46% 54% 42% 58% / 38% 36% 64% 62%;
+  position: relative; isolation: isolate;
+  margin: 84px 0 64px calc(var(--at, 0%) * var(--spread)); max-width: 700px; padding: 8px 16px;
+}
+.shallows::before {
+  content: ""; position: absolute; inset: -30% -16%; z-index: -1;
+  background: var(--shallow); border-radius: 50% 50% 47% 53% / 52% 46% 54% 48%;
+}
+@media (max-width: 999px) { /* too narrow for the blob to reach past the words: a rounded pool */
+  .shallows { margin-block: 24px 0; padding: 36px 40px; }
+  .shallows::before { inset: 0; border-radius: 28px; }
 }
 .shallows p { font-size: var(--step-statement); line-height: 1.4; }
 
@@ -380,7 +391,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
   .section { padding: 0 8px; }
   .waypoint--center { justify-content: flex-start; }
-  .shallows { padding: 32px 26px; border-radius: 28px; }
+  .shallows { padding: 32px 26px; }
   .leg { height: 120px; }
   .leg p { display: none; }
 
