@@ -1,0 +1,484 @@
+<!doctype html>
+<!--
+  PROTOTYPE — throwaway. Question: can a stylized Helgeland coast run smoothly
+  in a browser on ordinary hardware? Not production code; delete when answered.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>PROTOTYPE · Helgeland test</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #d9c3bd; font-family: ui-monospace, Consolas, monospace; touch-action: none; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 12px; left: 12px; padding: 10px 12px; border-radius: 8px;
+    background: rgb(20 22 28 / 0.72); color: #eee; font-size: 12px; line-height: 1.5;
+    min-width: 220px; user-select: none;
+  }
+  #hud.hidden > :not(#toggle) { display: none; }
+  #stats { white-space: pre; }
+  .row { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+  button {
+    min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 6px; border: 1px solid #555;
+    background: #2b2e36; color: #eee; font: inherit; cursor: pointer;
+    transition: background-color 150ms ease-out, transform 100ms ease-out;
+  }
+  button:active { transform: scale(0.97); }
+  button[aria-pressed="true"] { background: #b5672f; border-color: #e09a5f; }
+  button:focus-visible { outline: 2px solid #ffd59a; outline-offset: 2px; }
+  #hint {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    padding: 8px 14px; border-radius: 999px; background: rgb(20 22 28 / 0.6); color: #eee; font-size: 12px;
+    pointer-events: none; white-space: nowrap;
+  }
+  #tag { position: fixed; top: 12px; right: 12px; color: #2a2a33; font-size: 11px; letter-spacing: 0.1em; opacity: 0.7; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div id="hud">
+  <div id="stats" role="status">loading…</div>
+  <div class="row" id="tiers">
+    <button data-tier="auto">Auto</button>
+    <button data-tier="0">Low</button>
+    <button data-tier="1">Med</button>
+    <button data-tier="2">High</button>
+  </div>
+  <div class="row">
+    <button id="shadows">Shadows</button>
+    <button id="toggle">Hide HUD</button>
+  </div>
+</div>
+<div id="hint">WASD / arrows to sail · drag on touch</div>
+<div id="tag">PROTOTYPE</div>
+
+<script type="module">
+import * as THREE from "three";
+
+const t0 = performance.now();
+
+// ── Deterministic randomness + value noise ──────────────────────────────────
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(ix, iz) {
+  let h = Math.imul(ix, 374761393) + Math.imul(iz, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function noise(x, z) {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+  const a = hash(ix, iz), b = hash(ix + 1, iz), c = hash(ix, iz + 1), d = hash(ix + 1, iz + 1);
+  return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+}
+function fbm(x, z) {
+  let s = 0, a = 0.5, f = 1;
+  for (let i = 0; i < 4; i++) { s += a * noise(x * f, z * f); f *= 2; a *= 0.5; }
+  return s / 0.9375;
+}
+
+// ── Palette (midnight sun) ──────────────────────────────────────────────────
+const C = {
+  fog: new THREE.Color("#d9c3bd"),
+  zenith: new THREE.Color("#7d9cc4"),
+  sun: new THREE.Color("#ffb070"),
+  deep: new THREE.Color("#1d3a4a"),
+  shore: new THREE.Color("#a89a86"),
+  rock: new THREE.Color("#7b726d"),
+  rockHigh: new THREE.Color("#8a817a"),
+  grass: new THREE.Color("#667f45"),
+  grass2: new THREE.Color("#7a8a50"),
+  mountain: new THREE.Color("#5c5a66"),
+};
+const SUN_DIR = new THREE.Vector3(0.55, 0.07, -0.83).normalize();
+const FOG_NEAR = 120, FOG_FAR = 1300;
+
+// ── Renderer / scene ────────────────────────────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(C.fog, FOG_NEAR, FOG_FAR);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 3500);
+
+scene.add(new THREE.HemisphereLight("#b8c8e0", "#4a4a52", 1.4));
+const sunLight = new THREE.DirectionalLight("#ffc890", 2.4);
+sunLight.shadow.camera.left = sunLight.shadow.camera.bottom = -70;
+sunLight.shadow.camera.right = sunLight.shadow.camera.top = 70;
+sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 600;
+sunLight.shadow.bias = -0.0008;
+scene.add(sunLight, sunLight.target);
+
+// ── Waves (shared by shader and boat) ───────────────────────────────────────
+const WAVES = [[1, 0.3, 0.08, 0.35, 0.9], [-0.4, 1, 0.13, 0.2, 1.3], [0.7, -0.7, 0.27, 0.08, 1.9]].map(([x, z, k, a, s]) => {
+  const l = Math.hypot(x, z); return [x / l, z / l, k, a, s];
+});
+function waveH(x, z, t) {
+  let h = 0;
+  for (const [dx, dz, k, a, s] of WAVES) h += a * Math.sin(k * (dx * x + dz * z) + t * s);
+  return h;
+}
+
+const skyFn = /* glsl */ `
+  vec3 sky(vec3 d) {
+    float y = max(d.y, 0.0);
+    vec3 c = mix(uFog, uZenith, smoothstep(0.0, 0.45, y));
+    float s = max(dot(d, uSunDir), 0.0);
+    return c + uSunCol * (pow(s, 6.0) * 0.45 + pow(s, 900.0) * 4.0);
+  }`;
+const common = {
+  uSunDir: { value: SUN_DIR }, uFog: { value: C.fog }, uZenith: { value: C.zenith }, uSunCol: { value: C.sun },
+};
+
+// ── Sky dome ────────────────────────────────────────────────────────────────
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(3000, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, uniforms: common,
+    vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform vec3 uSunDir, uFog, uZenith, uSunCol; varying vec3 vW; ${skyFn}
+      void main(){
+        gl_FragColor = vec4(sky(normalize(vW - cameraPosition)), 1.);
+        #include <colorspace_fragment>
+      }`,
+  }),
+);
+sky.renderOrder = -1;
+scene.add(sky);
+
+// ── Water: one big displaced plane that follows the camera ──────────────────
+const WATER_SIZE = 2600, WATER_SEGS = 240, CELL = WATER_SIZE / WATER_SEGS;
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: {
+    ...common, uTime: { value: 0 }, uDeep: { value: C.deep },
+    uFogNear: { value: FOG_NEAR }, uFogFar: { value: FOG_FAR },
+    uWave: { value: WAVES.map(([x, z, k, a]) => new THREE.Vector4(x, z, k, a)) },
+    uSpeed: { value: new THREE.Vector3(...WAVES.map((w) => w[4])) },
+  },
+  vertexShader: /* glsl */ `
+    uniform float uTime; uniform vec4 uWave[3]; uniform vec3 uSpeed;
+    varying vec3 vW; varying vec3 vN;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      float h = 0.0, gx = 0.0, gz = 0.0;
+      for (int i = 0; i < 3; i++) {
+        vec4 w = uWave[i];
+        float ph = w.z * dot(w.xy, wp.xz) + uTime * uSpeed[i];
+        h += w.w * sin(ph);
+        float c = w.w * w.z * cos(ph); gx += c * w.x; gz += c * w.y;
+      }
+      wp.y += h; vW = wp.xyz; vN = vec3(-gx, 1.0, -gz);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uSunDir, uFog, uZenith, uSunCol, uDeep; uniform float uTime, uFogNear, uFogFar;
+    varying vec3 vW; varying vec3 vN;
+    ${skyFn}
+    void main() {
+      vec3 N = vN; vec2 p = vW.xz;
+      // Small ripples: several non-axis-aligned directions so they don't read as a grid.
+      N.x += 0.035 * sin(dot(p, vec2(1.31, 0.42)) + uTime * 2.3) + 0.025 * sin(dot(p, vec2(-0.57, 2.11)) - uTime * 1.7)
+           + 0.02 * sin(dot(p, vec2(2.9, -1.7)) + uTime * 3.1);
+      N.z += 0.035 * sin(dot(p, vec2(0.38, 1.47)) + uTime * 2.1) + 0.025 * sin(dot(p, vec2(1.93, -0.81)) + uTime * 1.3)
+           + 0.02 * sin(dot(p, vec2(-1.4, 3.2)) - uTime * 2.7);
+      N = normalize(N);
+      vec3 V = normalize(cameraPosition - vW);
+      float fr = 0.02 + 0.98 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
+      vec3 R = reflect(-V, N); R.y = abs(R.y);
+      vec3 col = mix(uDeep, sky(R), fr);
+      col += uSunCol * pow(max(dot(R, uSunDir), 0.0), 350.0) * 6.0;
+      float f = clamp((length(vW - cameraPosition) - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
+      gl_FragColor = vec4(mix(col, uFog, f), 1.0);
+      #include <colorspace_fragment>
+    }`,
+});
+const water = new THREE.Mesh(new THREE.PlaneGeometry(WATER_SIZE, WATER_SIZE, WATER_SEGS, WATER_SEGS).rotateX(-Math.PI / 2), waterMat);
+scene.add(water);
+
+// ── Islands ─────────────────────────────────────────────────────────────────
+const landMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+const islands = [];
+
+function terrainMesh(width, depth, segX, segZ, heightAt, colorAt) {
+  const g = new THREE.PlaneGeometry(width, depth, segX, segZ).rotateX(-Math.PI / 2);
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setY(i, heightAt(pos.getX(i), pos.getZ(i)));
+  const flat = g.toNonIndexed();
+  const p = flat.attributes.position, colors = new Float32Array(p.count * 3);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const col = new THREE.Color();
+  for (let i = 0; i < p.count; i += 3) {
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
+    n.subVectors(c, b).cross(a.clone().sub(b)).normalize();
+    colorAt(col, (a.y + b.y + c.y) / 3, Math.abs(n.y), hash(i, 7));
+    for (let k = 0; k < 3; k++) col.toArray(colors, (i + k) * 3);
+  }
+  flat.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+  flat.computeVertexNormals();
+  const m = new THREE.Mesh(flat, landMat);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+function addIsland(x, z, r, h, seed) {
+  const height = (lx, lz) => {
+    const d = Math.hypot(lx, lz) / r;
+    const nx = (lx / r) * 2.2 + seed * 13, nz = (lz / r) * 2.2 - seed * 7;
+    const e = 1 - d + (fbm(nx, nz) - 0.5) * 0.7;
+    if (e <= 0) return -4;
+    return Math.max(-4, h * Math.pow(e, 1.3) * (0.55 + 0.9 * fbm(nx * 2.3 + 5, nz * 2.3)) - 0.6);
+  };
+  const seg = Math.round(Math.min(56, 18 + r * 0.6));
+  const mesh = terrainMesh(r * 2.4, r * 2.4, seg, seg, height, (col, y, ny, j) => {
+    if (y < 0.6) col.copy(C.shore);
+    else if (ny < 0.72) col.copy(C.rock);
+    else if (y > h * 0.65) col.copy(C.rockHigh);
+    else col.copy(j > 0.5 ? C.grass : C.grass2);
+    col.offsetHSL(0, 0, (j - 0.5) * 0.04);
+  });
+  mesh.position.set(x, 0, z);
+  scene.add(mesh);
+  const island = { x, z, r, h, height };
+  islands.push(island);
+  return island;
+}
+
+// Hand-placed: home island with boathouses, lighthouse islet. Then a scattered archipelago.
+const home = addIsland(45, -120, 45, 14, 1);
+const lightIslet = addIsland(-55, -55, 9, 3, 2);
+const rand = rng(42);
+for (let tries = 0; islands.length < 26 && tries < 800; tries++) {
+  const ang = rand() * Math.PI * 2, dist = 90 + rand() * 650;
+  const x = Math.cos(ang) * dist, z = Math.sin(ang) * dist - 150;
+  const r = 12 + rand() * rand() * 70;
+  if (Math.hypot(x, z) < 60 + r) continue;
+  if (islands.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + r + 25)) continue;
+  addIsland(x, z, r, r * (0.15 + rand() * 0.45), 3 + islands.length);
+}
+
+// A ridge of seven peaks on the horizon (fog turns it into a silhouette).
+const PEAKS = [-380, -255, -140, -30, 80, 190, 300].map((px, i) => [px, 110 + hash(i, 3) * 70]);
+const ridge = terrainMesh(1100, 320, 110, 32, (lx, lz) => {
+  let y = -5;
+  for (const [px, ph] of PEAKS) y += ph * Math.exp(-((lx - px) ** 2) / (2 * 50 ** 2));
+  return y * Math.exp(-(lz * lz) / (2 * 75 ** 2)) + (fbm(lx * 0.02, lz * 0.02) - 0.5) * 30;
+}, (col, y, ny, j) => col.copy(C.mountain).offsetHSL(0, 0, (j - 0.5) * 0.05 + (ny < 0.6 ? -0.03 : 0)));
+ridge.position.set(-200, 0, -980);
+ridge.castShadow = false;
+scene.add(ridge);
+
+// Skerries: one instanced mesh, hundreds of rocks, one draw call.
+{
+  const SKERRIES = 450;
+  const sk = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: "#5d5856", flatShading: true }), SKERRIES);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), e = new THREE.Euler();
+  const r2 = rng(7);
+  let n = 0;
+  while (n < SKERRIES) {
+    const x = (r2() - 0.5) * 1500, z = (r2() - 0.5) * 1300 - 150;
+    if (Math.hypot(x, z) < 40) continue;
+    const sc = 0.8 + r2() * 3.5;
+    p.set(x, -0.3 * sc + r2() * 0.4, z);
+    q.setFromEuler(e.set(r2() * 0.4, r2() * 6.28, r2() * 0.4));
+    s.set(sc * (1 + r2()), sc * (0.4 + r2() * 0.5), sc * (1 + r2()));
+    sk.setMatrixAt(n++, m.compose(p, q, s));
+  }
+  sk.castShadow = sk.receiveShadow = true;
+  scene.add(sk);
+}
+
+// Boathouses (naust): instanced walls + roofs around the home island's shore.
+{
+  const walls = new THREE.BoxGeometry(3, 2.2, 4.6).translate(0, 1.1, 0);
+  const roof = new THREE.CylinderGeometry(1.9, 1.9, 4.9, 3, 1).rotateX(-Math.PI / 2).scale(0.95, 0.6, 1).translate(0, 2.75, 0);
+  const COUNT = 11;
+  const wm = new THREE.InstancedMesh(walls, new THREE.MeshLambertMaterial({ color: "#8f2a22" }), COUNT);
+  const rm = new THREE.InstancedMesh(roof, new THREE.MeshLambertMaterial({ color: "#3a3433", flatShading: true }), COUNT);
+  const m = new THREE.Matrix4(), r3 = rng(99);
+  let n = 0;
+  for (let tries = 0; n < COUNT && tries < 2000; tries++) {
+    const a = r3() * Math.PI * 2, d = r3() * home.r * 1.1;
+    const lx = Math.cos(a) * d, lz = Math.sin(a) * d, y = home.height(lx, lz);
+    if (y < 0.3 || y > 2.2) continue;
+    m.makeRotationY(Math.atan2(lx, lz)).setPosition(home.x + lx, y - 0.15, home.z + lz);
+    wm.setMatrixAt(n, m); rm.setMatrixAt(n, m); n++;
+  }
+  wm.count = rm.count = n;
+  for (const im of [wm, rm]) { im.castShadow = im.receiveShadow = true; scene.add(im); }
+}
+
+// Lighthouse
+{
+  const g = new THREE.Group();
+  const white = new THREE.MeshLambertMaterial({ color: "#eeeae2" });
+  const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 9, 12).translate(0, 4.5, 0), white);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.12, 1.6, 12).translate(0, 5.5, 0), new THREE.MeshLambertMaterial({ color: "#a3241d" }));
+  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.1, 10).translate(0, 9.6, 0), new THREE.MeshBasicMaterial({ color: "#ffe6a8" }));
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.0, 10).translate(0, 10.6, 0), new THREE.MeshLambertMaterial({ color: "#2b2b30" }));
+  for (const part of [tower, band, cap]) part.castShadow = true;
+  g.add(tower, band, lamp, cap);
+  g.position.set(lightIslet.x, lightIslet.height(0, 0) - 0.3, lightIslet.z);
+  scene.add(g);
+}
+
+// ── Boat ────────────────────────────────────────────────────────────────────
+const boat = new THREE.Group();
+{
+  const hullMat = new THREE.MeshLambertMaterial({ color: "#e8e4dc", flatShading: true });
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.8, 3.6).translate(0, 0.2, 0.3), hullMat);
+  const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.8, 3, 1).rotateY(Math.PI / 6).scale(1, 1, 1.3).translate(0, 0.2, -1.7), hullMat);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.14, 3.62).translate(0, 0.42, 0.3), new THREE.MeshLambertMaterial({ color: "#2f4f6e" }));
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.1).translate(0, 0.95, 0.7), new THREE.MeshLambertMaterial({ color: "#c9c1b4" }));
+  for (const part of [hull, bow, stripe, cabin]) { part.castShadow = true; boat.add(part); }
+}
+scene.add(boat);
+
+const ship = { x: 0, z: 0, heading: 0, speed: 0 };
+const keys = new Set();
+addEventListener("keydown", (e) => { keys.add(e.code); if (e.code === "KeyH") toggleHud(); });
+addEventListener("keyup", (e) => keys.delete(e.code));
+const touch = { active: false, sx: 0, sy: 0, steer: 0, throttle: 0 };
+renderer.domElement.addEventListener("pointerdown", (e) => { touch.active = true; touch.sx = e.clientX; touch.sy = e.clientY; });
+addEventListener("pointermove", (e) => {
+  if (!touch.active) return;
+  touch.steer = THREE.MathUtils.clamp((e.clientX - touch.sx) / 80, -1, 1);
+  touch.throttle = THREE.MathUtils.clamp(-(e.clientY - touch.sy) / 80, -1, 1);
+});
+addEventListener("pointerup", () => { touch.active = false; touch.steer = touch.throttle = 0; });
+
+function updateBoat(dt, t) {
+  const fwd = (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) - (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) + touch.throttle;
+  const steer = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + touch.steer;
+  ship.speed += THREE.MathUtils.clamp(fwd, -1, 1) * 14 * dt;
+  ship.speed *= 1 - 0.55 * dt;
+  ship.speed = THREE.MathUtils.clamp(ship.speed, -6, 22);
+  ship.heading -= THREE.MathUtils.clamp(steer, -1, 1) * 1.3 * dt * THREE.MathUtils.clamp(ship.speed / 8, -1, 1);
+  const fx = -Math.sin(ship.heading), fz = -Math.cos(ship.heading);
+  ship.x += fx * ship.speed * dt; ship.z += fz * ship.speed * dt;
+
+  for (const isl of islands) { // crude collision: push out of the island's core circle
+    const dx = ship.x - isl.x, dz = ship.z - isl.z, d = Math.hypot(dx, dz), min = isl.r * 0.8 + 2;
+    if (d < min) { ship.x = isl.x + (dx / d) * min; ship.z = isl.z + (dz / d) * min; ship.speed *= 0.5; }
+  }
+
+  const y = waveH(ship.x, ship.z, t);
+  const pitch = waveH(ship.x + fx * 1.6, ship.z + fz * 1.6, t) - waveH(ship.x - fx * 1.6, ship.z - fz * 1.6, t);
+  const roll = waveH(ship.x - fz, ship.z + fx, t) - waveH(ship.x + fz, ship.z - fx, t);
+  boat.position.set(ship.x, y, ship.z);
+  boat.rotation.set(Math.atan2(pitch, 3.2), ship.heading, Math.atan2(roll, 2) + steer * ship.speed * -0.004, "YXZ");
+  return [fx, fz];
+}
+
+// ── Camera follow ───────────────────────────────────────────────────────────
+const camTarget = new THREE.Vector3(), lookAt = new THREE.Vector3();
+camera.position.set(0, 7, 18);
+function updateCamera(dt, fx, fz) {
+  camTarget.set(ship.x - fx * 16, 6.5 + boat.position.y * 0.3, ship.z - fz * 16);
+  camera.position.lerp(camTarget, 1 - Math.exp(-3 * dt));
+  lookAt.set(ship.x + fx * 6, 1.5, ship.z + fz * 6);
+  camera.lookAt(lookAt);
+  sky.position.copy(camera.position);
+  water.position.set(Math.round(camera.position.x / CELL) * CELL, 0, Math.round(camera.position.z / CELL) * CELL);
+  sunLight.target.position.set(ship.x, 0, ship.z);
+  sunLight.position.copy(sunLight.target.position).addScaledVector(SUN_DIR, 300);
+}
+
+// ── Quality tiers ───────────────────────────────────────────────────────────
+const TIERS = [
+  { name: "low", pr: 1, shadows: false, map: 1024 },
+  { name: "med", pr: 1.5, shadows: true, map: 1024 },
+  { name: "high", pr: 2, shadows: true, map: 2048 },
+];
+const q = { auto: true, tier: 1, shadows: true };
+function applyQuality() {
+  const t = TIERS[q.tier];
+  renderer.setPixelRatio(Math.min(devicePixelRatio, t.pr));
+  renderer.setSize(innerWidth, innerHeight);
+  if (sunLight.shadow.mapSize.x !== t.map) {
+    sunLight.shadow.mapSize.set(t.map, t.map);
+    sunLight.shadow.map?.dispose(); sunLight.shadow.map = null;
+  }
+  sunLight.castShadow = q.shadows;
+  for (const b of document.querySelectorAll("[data-tier]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.tier === "auto" ? q.auto : !q.auto && +b.dataset.tier === q.tier));
+  }
+  document.getElementById("shadows").setAttribute("aria-pressed", String(q.shadows));
+}
+for (const b of document.querySelectorAll("[data-tier]")) {
+  b.onclick = () => {
+    if (b.dataset.tier === "auto") q.auto = true;
+    else { q.auto = false; q.tier = +b.dataset.tier; q.shadows = TIERS[q.tier].shadows; }
+    applyQuality();
+  };
+}
+document.getElementById("shadows").onclick = () => { q.shadows = !q.shadows; applyQuality(); };
+const hud = document.getElementById("hud");
+function toggleHud() {
+  hud.classList.toggle("hidden");
+  document.getElementById("toggle").textContent = hud.classList.contains("hidden") ? "HUD" : "Hide HUD";
+}
+document.getElementById("toggle").onclick = toggleHud;
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); applyQuality(); });
+camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+applyQuality();
+
+// ── Stats ───────────────────────────────────────────────────────────────────
+const gl = renderer.getContext();
+const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+const gpu = (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)).replace(/ANGLE \((.*)\)/, "$1").slice(0, 60);
+const statsEl = document.getElementById("stats");
+const win = { frames: 0, time: 0, worst: 0 };
+let firstFrame = 0, slowWindows = 0;
+
+function reportStats(dt) {
+  win.frames++; win.time += dt; win.worst = Math.max(win.worst, dt);
+  if (win.time < 0.5) return;
+  const avg = (win.time / win.frames) * 1000;
+  // Auto quality: step down after two slow windows (< ~50fps). Never steps up, to avoid ping-pong.
+  if (q.auto) {
+    slowWindows = avg > 20 ? slowWindows + 1 : 0;
+    if (slowWindows >= 2 && (q.tier > 0 || q.shadows)) {
+      if (q.shadows && q.tier > 0) q.tier--; else if (q.shadows) q.shadows = false; else q.tier--;
+      if (!TIERS[q.tier].shadows) q.shadows = false;
+      slowWindows = 0; applyQuality();
+    }
+  }
+  const info = renderer.info.render;
+  statsEl.textContent =
+    `fps        ${(win.frames / win.time).toFixed(0)}\n` +
+    `frame      ${avg.toFixed(1)} ms (worst ${(win.worst * 1000).toFixed(0)})\n` +
+    `draws      ${info.calls}\n` +
+    `triangles  ${(info.triangles / 1000).toFixed(0)}k\n` +
+    `resolution ${renderer.domElement.width}×${renderer.domElement.height} @${renderer.getPixelRatio().toFixed(2)}\n` +
+    `quality    ${q.auto ? "auto · " : ""}${TIERS[q.tier].name}${q.shadows ? " + shadows" : ""}\n` +
+    `first frame ${firstFrame.toFixed(0)} ms\n` +
+    `gpu        ${gpu}`;
+  win.frames = 0; win.time = 0; win.worst = 0;
+}
+
+// ── Loop ────────────────────────────────────────────────────────────────────
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  waterMat.uniforms.uTime.value = t;
+  const [fx, fz] = updateBoat(dt, t);
+  updateCamera(dt, fx, fz);
+  renderer.render(scene, camera);
+  if (!firstFrame) firstFrame = performance.now() - t0;
+  reportStats(dt);
+});
+</script>
+</body>
+</html>

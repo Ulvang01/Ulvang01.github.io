@@ -1,0 +1,123 @@
+# Ulvang portfolio
+
+Christoffer Ulvang's personal site: a seaside place on the Helgeland coast that a visitor arrives at, and from which they either read about him or go exploring.
+
+## Places
+
+**Place**:
+One of the three destinations a visitor can be in: the pier, the simple page or the world.
+_Avoid_: page (the world is not one), screen, section
+
+**Pier**:
+The place every visitor arrives at: a 3D scene of a pier at the cabin place, with a laptop on a table and a boat moored alongside. It offers exactly two choices, sit down or set sail.
+_Avoid_: landing page, home page, choice page
+
+**Simple page**:
+The place that presents the content for reading on screen: a clean website, reached by sitting down at the laptop or directly by its own address.
+_Avoid_: CV page, informational page, portfolio page
+
+**World**:
+The explorable 3D archipelago inspired by the Helgeland coast, where the content is found by exploring instead of reading.
+_Avoid_: experience, game, open world
+
+**Postcard**:
+A flat illustration of the pier with the same two choices as plain buttons, shown while the 3D pier loads and in its place when 3D cannot run.
+_Avoid_: fallback, placeholder, loading screen
+
+## Moving between places
+
+**Sit down**:
+The pier choice that leads to the simple page, by moving into the laptop screen until the screen is the page.
+_Avoid_: read, open CV
+
+**Set sail**:
+The pier choice that leads to the world: the character stands up and boards the boat.
+_Avoid_: explore, play, enter world
+
+**Step in**:
+The motion that carries the visitor from the pier into the simple page or the world.
+_Avoid_: zoom, page transition
+
+**Step out**:
+The reverse motion, from the simple page back to the pier.
+_Avoid_: zoom out, back
+
+**Shutdown**:
+The control on the simple page that steps out to the pier; it always leads to the pier, even when the visitor arrived at the simple page directly.
+_Avoid_: back button, close, exit, home
+
+## People
+
+**Visitor**:
+The person viewing the site.
+_Avoid_: user, player, guest
+
+**Character**:
+The stylized figure of Christoffer that the visitor controls on the pier and in the world; visible on screen in third person.
+_Avoid_: avatar, player model, Christoffer (when meaning the figure)
+
+**Camera mode**:
+Whether the visitor sees through the character's eyes (first person) or from behind the character (third person).
+_Avoid_: perspective, POV
+
+## Look and mood
+
+**Cabin place**:
+The real place by the Ulvang fjord near Sandnessjøen that the pier and the world are drawn from.
+_Avoid_: hytte, home, the cabin
+
+**Landmark**:
+A real Helgeland feature shown as a recognisable stylized nod, such as Dønnamannen, Reinesaksla or Torghatten.
+_Avoid_: mountain model, set piece
+
+**Mood**:
+The site-wide look the visitor is in, either Day or Night; every place follows it.
+_Avoid_: theme, colour scheme
+
+**Day**:
+The bright mood: a clear Helgeland midday at the cabin place, with deep fjord blue, meadow green, red boathouses and granite.
+_Avoid_: light theme
+
+**Night**:
+The dark mood: the cabin place on a late-August night, with warm lights on the water and the breakwater against a deep blue sky.
+_Avoid_: dark theme
+
+## Content
+
+**Content**:
+The single body of facts about Christoffer that the simple page, the CV and the world all present.
+_Avoid_: copy, text
+
+**CV**:
+The print-designed document version of the content; the downloadable PDF is its export.
+_Avoid_: resume, CV page (when meaning the simple page)
+
+**Project**:
+A piece of work Christoffer built, with a description, technologies and a link.
+_Avoid_: portfolio item, work
+
+**Featured project**:
+A project Christoffer has picked to be seen first.
+_Avoid_: highlight, top project
+
+**Role**:
+A position Christoffer has held at an organisation, with dates, place and what he did.
+_Avoid_: job, experience (ambiguous with the old site's "experience" page)
+
+**Skill group**:
+A named cluster of related skills.
+_Avoid_: category, tag
+
+**Education**:
+A course of study Christoffer has completed or is taking, with institution and dates.
+_Avoid_: degree, school
+
+## The world
+
+**Zone**:
+An area of the world that holds one part of the content.
+_Avoid_: level, district, section
+
+**Secret**:
+A hidden interaction or place the visitor can stumble on, rewarding exploration rather than explaining anything.
+_Avoid_: easter egg, bonus

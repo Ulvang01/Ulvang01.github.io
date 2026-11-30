@@ -36,7 +36,6 @@ chrome/
 shell-snapshots/
 todos/
 statsig/
-docs/
 projects/
 ide/
 plans/
@@ -45,8 +44,7 @@ plugins/cache/
 # Local development
 local/
 *.local
-.claude/settings.local.json'
-.claude/
+.claude/settings.local.json
 
 # Node modules if any
 node_modules/
@@ -77,3 +75,5 @@ teams/
 cache/
 tests/last-results.xml
 tests/debug-unicode.ps1
+# Reference photos for design (not deployed, may be third-party images)
+reference/

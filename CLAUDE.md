@@ -1,0 +1,39 @@
+# Ulvang portfolio
+
+Christoffer Ulvang's personal site, served by GitHub Pages. Use the words in [GLOSSARY.md](GLOSSARY.md) in code, docs and conversation; its terms are bold below. Add a term when a new concept gets a name.
+
+## Working agreement
+
+- **Claude owns the code.** Christoffer sets direction and reviews; Claude designs and writes the implementation. Nothing already in the repo is a rule: the old site is reference at most. Build what the design calls for and replace or delete existing code freely rather than fitting around it.
+- **Never commit or push.** Christoffer verifies every change before it is committed. Leave work uncommitted and say what is ready for review.
+
+## Purpose
+
+Show who Christoffer is as a developer, in the feeling of his favourite place: the Helgeland coast. Feel: adventurous, northern, a sunny boat day. Someone enjoying the sea; not fisherman heritage, not yacht-club polish.
+
+| Place | Address | Status |
+|---|---|---|
+| **Pier** | `/` | after the CV |
+| **Simple page** | `/simple/` | next |
+| **CV** | `/cv/`, exported to `cv.pdf` | after the simple page |
+| **World** | `/world/` | on hold until Christoffer's design session |
+
+Build order: design tokens → simple page → CV → pier → world.
+
+## Principles
+
+- **Plain web platform**: no framework, no build step, three.js by import map. Why: [ADR 0001](docs/adr/0001-plain-web-platform.md).
+- **One content source**: the simple page, the CV and the world render from the same **content** in `data/`. Changing content never means touching markup. After a content change, rerun the CV export ([ADR 0002](docs/adr/0002-cv-pdf-exported-from-page.md)).
+- **3D is optional**: the **postcard** stands in when 3D can't run, and all content is reachable on the simple page.
+- Dev-only settings must be reverted for production by `scripts/patch-prod.mjs`, which the deploy workflow runs.
+
+Hard-to-reverse decisions live in [docs/adr/](docs/adr/). Reference photos of the **cabin place** are in `reference/` (local only, git-ignored).
+
+## Keeping these docs alive
+
+This file, the glossary, the ADRs and the skills in `.claude/skills/` are the project's memory. They are part of every change, not an afterthought:
+
+- **Mutate in the same change.** When a decision is made, a convention changes, or something here turns out wrong, edit the doc in the same piece of work. Stale lines get deleted, not annotated.
+- **Placement rule**: this file holds only what applies to *all* development here. Anything that applies to some kinds of work moves to a skill whose description names when to load it. When this file grows a section that only some tasks need, move it out.
+- **One source of truth**: each fact lives in one place. Point to it; never copy it. Leave out what the repo already shows (file listings, config values, script contents).
+- At the end of a task, ask: did this work teach anything a future session needs? If yes, write it into the right doc.
