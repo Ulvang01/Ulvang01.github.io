@@ -4,10 +4,13 @@
 #
 # Coordinates: Blender is Z-up. The glTF export turns Blender (x, y, z) into three.js
 # (x, z, -y), so Blender +y is the pier's south (towards land) and z is height above the sea.
-# The numbers must match pier/pier.js (DOCK and GANGWAY there).
-import bpy
+# The numbers must match GANGWAY in pier/land.js and DECK_Y in pier/pier.js.
+import importlib
 import math
 import os
+import sys
+
+import bpy
 from mathutils import Matrix, Vector
 
 REPO = os.environ.get("ULVANG_REPO", "D:/Code/Ulvang01.github.io")
@@ -21,76 +24,12 @@ GANG_TOP = Vector((0, -6.5, 2.7))    # where the gangway hinges on the rock
 GANG_BOTTOM = Vector((0, 0.6, DECK_TOP + 0.06))
 GANG_HW = 0.55                       # half width of the walkway
 
+sys.path.insert(0, os.path.join(REPO, "scripts", "blender"))
+import parts  # noqa: E402
+importlib.reload(parts)
+from parts import Part, clear_scene, material  # noqa: E402
 
-def srgb(hex_):
-    c = [int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c] + [1]
-
-
-def material(name, hex_, metal=0.0, rough=0.85):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = srgb(hex_)
-    b.inputs["Metallic"].default_value = metal
-    b.inputs["Roughness"].default_value = rough
-    return m
-
-
-class Part:
-    """Collects boxes and cylinders of one material into one mesh (one draw call)."""
-
-    def __init__(self, name, mat, smooth=False):
-        self.name, self.mat, self.smooth = name, mat, smooth
-        self.verts, self.faces = [], []
-
-    def box(self, centre, size, frame=Matrix.Identity(4)):
-        sx, sy, sz = (s / 2 for s in size)
-        base = len(self.verts)
-        for x in (-sx, sx):
-            for y in (-sy, sy):
-                for z in (-sz, sz):
-                    self.verts.append(frame @ (Vector(centre) + Vector((x, y, z))))
-        for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-            self.faces.append(tuple(base + i for i in f))
-
-    def cylinder(self, a, b, r, n=10, frame=Matrix.Identity(4)):
-        a, b = Vector(a), Vector(b)
-        axis = (b - a).normalized()
-        side = axis.orthogonal().normalized()
-        up = axis.cross(side)
-        base = len(self.verts)
-        for end in (a, b):
-            for i in range(n):
-                t = 2 * math.pi * i / n
-                self.verts.append(frame @ (end + side * (r * math.cos(t)) + up * (r * math.sin(t))))
-        for i in range(n):
-            j = (i + 1) % n
-            self.faces.append((base + i, base + j, base + n + j, base + n + i))
-        self.faces.append(tuple(base + i for i in reversed(range(n))))
-        self.faces.append(tuple(base + n + i for i in range(n)))
-
-    def build(self):
-        mesh = bpy.data.meshes.new(self.name)
-        mesh.from_pydata([tuple(v) for v in self.verts], [], self.faces)
-        mesh.update()
-        mesh.validate()
-        for p in mesh.polygons:
-            p.use_smooth = self.smooth
-        obj = bpy.data.objects.new(self.name, mesh)
-        obj.data.materials.append(self.mat)
-        bpy.context.scene.collection.objects.link(obj)
-        return obj
-
-
-# ── Fresh scene ───────────────────────────────────────────────────────
-# (Not read_factory_settings: that would also unload the add-on that runs this script.)
-for o in list(bpy.data.objects):
-    bpy.data.objects.remove(o)
-for block in (bpy.data.meshes, bpy.data.materials):
-    for item in list(block):
-        block.remove(item)
-
+clear_scene()
 wood = Part("dock-wood", material("wood", "#8b6a4c"))
 pontoon = Part("dock-pontoon", material("pontoon", "#2f3336", rough=0.6))
 # Metals stay mostly diffuse: the scene has no environment map, so a high metalness renders black.
