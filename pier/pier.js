@@ -12,7 +12,7 @@ import { createCharacter, EYE } from "../js/scene/character.js";
 import { createWalker } from "../js/scene/walker.js";
 import { createInput } from "../js/scene/input.js";
 import { createFinds } from "../js/scene/finds.js";
-import { ground, inside, FAMILY_LAND, BREAKWATER, NAUST, LANDMARKS, GANGWAY } from "./land.js";
+import { ground, inside, FAMILY_LAND, BREAKWATER, NAUST, BOATHOUSES, SLIPWAY, SHED, LANDMARKS, GANGWAY, ROADS } from "./land.js";
 
 const root = document.documentElement;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,7 +152,7 @@ async function start() {
   const landGeo = new THREE.PlaneGeometry(LAND_W, LAND_D, LAND_W / 1.5, LAND_D / 1.5).rotateX(-Math.PI / 2).translate(LAND_CX, 0, LAND_CZ);
   const lp = landGeo.attributes.position, landColors = [];
   const grass = P.land.clone(), forest = P.land.clone().offsetHSL(0.02, -0.05, -0.08);
-  const rockC = new THREE.Color(0x8d8a85), rockTint = new THREE.Color(), sand = new THREE.Color(0xd9cba6), col = new THREE.Color();
+  const rockC = new THREE.Color(0x8d8a85), rockTint = new THREE.Color(), sand = new THREE.Color(0xd9cba6), gravel = new THREE.Color(0x9e9584), col = new THREE.Color();
   for (let i = 0; i < lp.count; i++) {
     const x = lp.getX(i), z = lp.getZ(i);
     const g = ground(x, z);
@@ -163,7 +163,7 @@ async function start() {
     // Granite in light and dark patches, with grass taking the hollows on the bare rock.
     const stone = rockTint.copy(rockC).offsetHSL(0, 0, (fbm(x * 0.35, z * 0.35) - 0.5) * 0.3 + (hash(i, 31) - 0.5) * 0.05);
     const tufts = smooth(0.55, 0.7, fbm(x * 0.2 + 11, z * 0.2)) * smooth(2, 6, g.coast);
-    col.lerp(stone, rocky * (1 - g.beach) * (1 - tufts * 0.8)).lerp(sand, g.beach);
+    col.lerp(stone, rocky * (1 - g.beach) * (1 - tufts * 0.8)).lerp(sand, g.beach).lerp(gravel, Math.max(1 - smooth(0.2, 1.3, g.road), (g.cove || 0) * 0.85));
     landColors.push(col.r, col.g, col.b);
   }
   landGeo.setAttribute("color", new THREE.Float32BufferAttribute(landColors, 3));
@@ -172,6 +172,34 @@ async function start() {
   const land = new THREE.Mesh(landGeo, landMat);
   land.receiveShadow = true;
   scene.add(land);
+
+  // ── The roads: Fv213 in asphalt with white edge lines, and the gravel track down to the harbour ──
+  // A strip laid just above the flat cut that land.js makes for each road.
+  const strip = (points, from, to, lift) => {
+    const pos = [], index = [];
+    points.forEach(([x, y, z], i) => {
+      const [ax, , az] = points[Math.max(0, i - 1)], [bx, , bz] = points[Math.min(points.length - 1, i + 1)];
+      const len = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / len, nz = (bx - ax) / len;
+      pos.push(x + nx * from, y + lift, z + nz * from, x + nx * to, y + lift, z + nz * to);
+      if (i) index.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+    });
+    const geo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(index).computeVertexNormals();
+    return geo;
+  };
+  const roadMats = { asphalt: mat(0x4d4f52, { roughness: 0.95 }), gravel: mat(0xa59c8a, { roughness: 1 }) };
+  const edgeLine = mat(0xe9e6dc, { roughness: 0.9 });
+  for (const { kind, halfW, points } of ROADS) {
+    // The asphalt lies a hair above the gravel, so it wins where the track runs onto the road.
+    const road = new THREE.Mesh(strip(points, -halfW, halfW, kind === "asphalt" ? 0.06 : 0.04), roadMats[kind]);
+    road.receiveShadow = true;
+    scene.add(road);
+    if (kind !== "asphalt") continue;
+    for (const side of [-1, 1]) {
+      const edge = side * (halfW - 0.3);
+      scene.add(new THREE.Mesh(strip(points, edge - 0.06, edge + 0.06, 0.07), edgeLine));
+    }
+  }
 
   // ── The far side: Reinesaksla to the north, Dønnamannen to the west, mountains to the south ──
   const ridgeMat = mat(0x6d7a84);
@@ -196,12 +224,17 @@ async function start() {
   // Modelled in Blender (scripts/blender/dock.py); these numbers and GANGWAY in land.js must match it.
   const DECK_Y = 0.45, PIER_FROM = -0.6, PIER_TO = -12, PIER_W = 2.4;
   const woodMat = mat(P.wood);
-  const dock = (await new GLTFLoader().loadAsync(new URL("../assets/models/dock.glb", import.meta.url).href)).scene;
-  dock.traverse((o) => {
-    if (!o.isMesh) return;
-    shadowed(o);
-    if (o.material.name === "wood") o.material = woodMat; // the wood follows the mood
+  // The models from Blender (ADR 0003), loaded together before the first frame.
+  const loader = new GLTFLoader();
+  const model = (name) => loader.loadAsync(new URL(`../assets/models/${name}.glb`, import.meta.url).href).then((g) => {
+    g.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      shadowed(o);
+      if (o.material.name === "wood") o.material = woodMat; // the wood follows the mood
+    });
+    return g.scene;
   });
+  const [dock, rockModels, shed, naustModels] = await Promise.all([model("dock"), model("rocks"), model("shed"), model("naust")]);
   scene.add(dock);
 
   // ── Table, bench and the laptop at the end of the pier ──
@@ -266,28 +299,90 @@ async function start() {
   scene.add(rope);
   const ropeEnds = [new THREE.Vector3(PIER_W / 2 - 0.16, DECK_Y + 0.06, -10.6), new THREE.Vector3()];
 
-  // ── The breakwater: piled rock along its ridge ──
-  const rockGeo = new THREE.IcosahedronGeometry(1, 0);
-  const breakwaterPts = [];
+  // ── Rock: granite boulders and slabs from Blender, scattered as instances (one draw call a shape) ──
+  const shapes = { boulder: [], slab: [] };
+  rockModels.traverse((o) => { if (o.isMesh) shapes[o.name.split("-")[0]]?.push({ mesh: o, matrices: [] }); });
+  const putRock = (kind, k, x, y, z, size, tilt = 0.25) => {
+    const list = shapes[kind], shape = list[Math.floor(hash(k, 40) * list.length)];
+    q.setFromEuler(e.set((hash(k, 41) - 0.5) * tilt, hash(k, 42) * Math.PI * 2, (hash(k, 43) - 0.5) * tilt));
+    shape.matrices.push(new THREE.Matrix4().compose(p.set(x, y, z), q, s.set(size, size * (0.85 + hash(k, 44) * 0.3), size)));
+  };
+  // The breakwater: boulders piled along its ridge, the biggest on top.
+  let rockCount = 0;
+  // Where the shed and its deck stand on the breakwater's root, no boulder pokes through.
+  const underShed = (x, z) => {
+    const dx = x - SHED.x, dz = z - SHED.z, c = Math.cos(SHED.rot), sn = Math.sin(SHED.rot);
+    const lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    return lx > -2.2 && lx < 4.5 && Math.abs(lz) < 2.3;
+  };
   for (let i = 0; i < BREAKWATER.length - 1; i++) {
     const [ax, az] = BREAKWATER[i], [bx, bz] = BREAKWATER[i + 1];
-    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.3);
+    const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.2);
+    const nx = -(bz - az), nz = bx - ax, len = Math.hypot(nx, nz);
     for (let j = 0; j < n; j++) {
-      const t = j / n, k = breakwaterPts.length;
-      for (const side of [-2.4, -1.2, 0, 1.2, 2.4]) {
-        const nx = -(bz - az), nz = bx - ax, len = Math.hypot(nx, nz);
+      const t = j / n;
+      for (const side of [-2.6, -1.3, 0, 1.3, 2.6]) {
+        const k = rockCount++;
         const x = ax + (bx - ax) * t + (nx / len) * side + (hash(k, 3) - 0.5) * 0.8;
         const z = az + (bz - az) * t + (nz / len) * side + (hash(k, 4) - 0.5) * 0.8;
-        breakwaterPts.push([x, z, (Math.abs(side) > 2 ? 0.8 : 1.05) + hash(k + side * 7, 5) * 0.45]);
+        const size = (Math.abs(side) > 2 ? 0.85 : 1.1) + hash(k, 5) * 0.45;
+        if (underShed(x, z)) continue;
+        putRock("boulder", k, x, ground(x, z).h - size * 0.3, z, size, 0.8);
       }
     }
   }
-  const rocks = new THREE.InstancedMesh(rockGeo, mat(0x77736e, { flatShading: true }), breakwaterPts.length);
-  breakwaterPts.forEach(([x, z, r], i) => {
-    q.setFromEuler(e.set(hash(i, 6) * 3, hash(i, 7) * 3, 0));
-    rocks.setMatrixAt(i, m4.compose(p.set(x, ground(x, z).h - r * 0.45, z), q, s.set(r * 1.3, r * 0.8, r * 1.1)));
-  });
-  scene.add(shadowed(rocks));
+  // The bare rock round the harbour: slabs breaking through, boulders at the water's edge.
+  const nearSlipway = (x, z) => {
+    const [ax, az] = SLIPWAY.from, [bx, bz] = SLIPWAY.to, dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    return Math.hypot(x - ax - t * dx, z - az - t * dz) < SLIPWAY.hw + 1.5;
+  };
+  const keepClear = (x, z) => (Math.abs(x) < 3.2 && z > -1.5 && z < 11) || Math.hypot(x - SHED.x, z - SHED.z) < 6.5
+    || [NAUST, ...BOATHOUSES].some((b) => Math.hypot(x - b.x, z - b.z) < b.length / 2 + 3.5) || nearSlipway(x, z)
+    || edgeDistTo(x, z) < 4;
+  const edgeDistTo = (x, z) => ground(x, z).breakwater;
+  const rockBlockers = [];
+  for (let i = 0, placed = 0; i < 7000 && placed < 170; i++) {
+    const x = -45 + hash(i, 50) * 135, z = -50 + hash(i, 51) * 85;
+    const g = ground(x, z);
+    if (g.berg < 0.35 || g.road < 2.5 || keepClear(x, z)) continue;
+    const k = 5000 + i;
+    if (g.coast > -1.2 && g.coast < 0.9 && hash(i, 52) < 0.55) {           // at the water's edge
+      const size = 0.6 + hash(i, 53) * 0.8;
+      putRock("boulder", k, x, Math.max(g.h, -0.2) - size * 0.25, z, size, 0.6);
+      placed++;
+    } else if (g.coast > 1.5 && g.coast < 16 && hash(i, 54) < 0.15) {      // slabs on the rock
+      const size = 0.7 + hash(i, 55) * 0.9;
+      putRock("slab", k, x, g.h - size * 0.12, z, size, 0.2);
+      placed++;
+    } else if (g.coast > 2 && g.coast < 12 && hash(i, 56) < 0.06) {       // a lone boulder now and then
+      const size = 0.5 + hash(i, 57) * 0.5;
+      putRock("boulder", k, x, g.h - size * 0.3, z, size, 0.5);
+      rockBlockers.push({ x, z, r: size * 0.75 });
+      placed++;
+    }
+  }
+  for (const list of Object.values(shapes)) {
+    for (const { mesh, matrices } of list) {
+      if (!matrices.length) continue;
+      const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, matrices.length);
+      matrices.forEach((m, i) => inst.setMatrixAt(i, m));
+      inst.computeBoundingSphere();
+      scene.add(shadowed(inst));
+    }
+  }
+
+  // ── The toolshed where the breakwater starts, with its deck, bench and net rack ──
+  // Modelled in Blender (scripts/blender/shed.py) round the middle of its deck.
+  const SHED_DECK = { hw: 1.6, hd: 1.7 };
+  shed.position.set(SHED.x, SHED.floor, SHED.z);
+  shed.rotation.y = SHED.rot;
+  scene.add(shed);
+  const atShed = (lx, lz) => {
+    const c = Math.cos(SHED.rot), sn = Math.sin(SHED.rot);
+    return { x: SHED.x + lx * c + lz * sn, z: SHED.z - lx * sn + lz * c };
+  };
+  const shedBlock = (lx, lz, hw, hd) => rockBlockers.push({ ...atShed(lx, lz), hw, hd, rot: SHED.rot });
 
   // ── Things the character walks around and on ──
   const gangHd = (GANGWAY.topZ - GANGWAY.bottomZ) / 2;
@@ -298,48 +393,44 @@ async function start() {
       yAt: (lx, lz) => GANGWAY.bottomY + ((lz + gangHd) / (2 * gangHd)) * (GANGWAY.topY - GANGWAY.bottomY),
     },
     { x: 0, z: GANGWAY.topZ + 0.85, hw: 0.85, hd: 0.95, y: GANGWAY.topY }, // the concrete landing
+    { x: SHED.x, z: SHED.z, hw: SHED_DECK.hw, hd: SHED_DECK.hd, rot: SHED.rot, y: SHED.floor }, // the shed's deck
   ];
+  // The shed's deck, and what stands on it (in the shed's own frame: -z is the door's side, the
+  // shed stands at +x, the deck's outer edge towards the breakwater at -x).
+  shedBlock(2.9, 0, 1.4, 1.2);         // the shed
+  shedBlock(-1.15, -0.3, 0.22, 0.75);  // the bench
+  shedBlock(0, 1.4, 1.5, 0.35);        // the net rack and the net
+  shedBlock(0.9, -1.25, 0.35, 0.23);   // the fish crate
   const blockers = [
+    ...rockBlockers,
     { x: 0, z: TABLE_Z, hw: 0.65, hd: 0.4 },
     { x: 0, z: SEAT_Z, hw: 0.55, hd: 0.18 },
     { x: LAMP.x, z: LAMP.z, r: 0.08 },
   ];
 
-  // ── The naust: a red boathouse on the shore, doors open to the bay; the projects live inside ──
-  const naust = new THREE.Group();
-  const redWall = mat(P.red), roofMat = mat(0x2f2c2b), trim = mat(0xf1ede4);
-  const NW = NAUST.width, NL = NAUST.length, WALL_H = 2.6, RIDGE_H = 1.5;
+  // ── The naust: red boathouses from Blender (scripts/blender/naust.py). Two stand closed by the
+  // cove; the third, further back on the rock, stands open, and the projects live inside it ──
+  const redWall = mat(P.red);
+  const naustModel = (key) => {
+    const m = naustModels.getObjectByName(`naust-${key}`).clone();
+    m.position.set(0, 0, 0);
+    m.traverse((o) => { if (o.isMesh && o.material.name === "naust-red") o.material = redWall; });
+    return m;
+  };
+  for (const b of BOATHOUSES) {
+    const house = naustModel(b.model);
+    house.position.set(b.x, b.floor, b.z);
+    house.rotation.y = b.rot;
+    scene.add(house);
+    blockers.push({ x: b.x, z: b.z, hw: b.width / 2 + 0.1, hd: b.length / 2 + 0.1, rot: b.rot });
+  }
+  const naust = naustModel(NAUST.model);
+  const NW = NAUST.width, NL = NAUST.length;
   const box = (w, h, d, material, x, y, z) => { const m = shadowed(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material)); m.position.set(x, y, z); naust.add(m); return m; };
-  box(NW, 0.1, NL, woodMat, 0, -0.05, 0);                                     // floor
-  for (const side of [-1, 1]) box(0.12, WALL_H, NL, redWall, side * (NW / 2 - 0.06), WALL_H / 2, 0);
-  box(NW, WALL_H, 0.12, redWall, 0, WALL_H / 2, NL / 2 - 0.06);              // back wall
-  box(NW, 0.35, 0.12, redWall, 0, WALL_H - 0.175, -NL / 2 + 0.06);           // lintel over the doors
-  const gableShape = new THREE.Shape([new THREE.Vector2(-NW / 2, 0), new THREE.Vector2(NW / 2, 0), new THREE.Vector2(0, RIDGE_H)]);
-  for (const z of [-NL / 2 + 0.06, NL / 2 - 0.06]) {
-    const gable = shadowed(new THREE.Mesh(new THREE.ExtrudeGeometry(gableShape, { depth: 0.12, bevelEnabled: false }).translate(0, 0, -0.06), redWall));
-    gable.position.set(0, WALL_H, z);
-    naust.add(gable);
-  }
-  const slope = Math.atan2(RIDGE_H, NW / 2), rafter = Math.hypot(RIDGE_H, NW / 2) + 0.35;
-  for (const side of [-1, 1]) {
-    const roof = box(rafter, 0.08, NL + 0.5, roofMat, side * (NW / 4 + 0.08), WALL_H + RIDGE_H / 2 + 0.06, 0);
-    roof.rotation.z = -side * slope;
-  }
-  box(0.08, 2.2, 0.1, trim, -NW / 2 + 0.04, 1.1, -NL / 2 - 0.02);
-  box(0.08, 2.2, 0.1, trim, NW / 2 - 0.04, 1.1, -NL / 2 - 0.02);
   // The two doors, swung wide open against the front.
   const DOOR_OPEN = 2.75;
-  const doorLeaves = [];
-  for (const side of [-1, 1]) {
-    const hinge = new THREE.Group();
-    hinge.position.set(side * NW / 2, 0, -NL / 2);
-    hinge.rotation.y = -side * DOOR_OPEN;
-    const leaf = shadowed(new THREE.Mesh(new THREE.BoxGeometry(NW / 2, 2.2, 0.06), redWall));
-    leaf.position.set(-side * NW / 4, 1.1, 0);
-    hinge.add(leaf);
-    naust.add(hinge);
-    doorLeaves.push(side);
-  }
+  const doorLeaves = [-1, 1];
+  for (const side of doorLeaves) naust.getObjectByName(`naust-${NAUST.model}-door-${side < 0 ? "L" : "R"}`).rotation.y = -side * DOOR_OPEN;
   // A workbench along the left wall, crates along the right.
   box(0.7, 0.86, 2.6, woodMat, -NW / 2 + 0.47, 0.43, -1.6);
   box(0.6, 0.55, 0.6, woodMat, NW / 2 - 0.45, 0.275, -2.75);
@@ -374,24 +465,42 @@ async function start() {
     naustBlock(side * NW / 2 + dx * NW / 4, -NL / 2 + dz * NW / 4, NW / 4, 0.05, Math.atan2(-dz, dx));
   }
   platforms.push({ x: NAUST.x, z: NAUST.z, hw: NW / 2, hd: NL / 2, rot: NAUST.rot, y: NAUST.floor });
-  // The landing round the front: planks past the open doors and out over the water.
-  const SLIP = { hw: NW / 2 + 2.8, hd: 2.5, z: -NL / 2 - 1 };
-  const slipC = atNaust(0, SLIP.z);
-  const slip = shadowed(new THREE.Mesh(new THREE.BoxGeometry(SLIP.hw * 2, 0.08, SLIP.hd * 2), woodMat));
-  slip.position.set(slipC.x, NAUST.floor - 0.04, slipC.z);
-  slip.rotation.y = NAUST.rot;
-  scene.add(slip);
-  platforms.push({ x: slipC.x, z: slipC.z, hw: SLIP.hw, hd: SLIP.hd, rot: NAUST.rot, y: NAUST.floor });
+  // The slipway: planks on two runners from the doors down the rock into the water.
+  {
+    const [fx, fz] = SLIPWAY.from, [tx, tz] = SLIPWAY.to;
+    const len = Math.hypot(tx - fx, tz - fz), drop = SLIPWAY.fromY - SLIPWAY.toY, tilt = Math.atan2(drop, len);
+    const slipway = new THREE.Group();
+    slipway.position.set((fx + tx) / 2, (SLIPWAY.fromY + SLIPWAY.toY) / 2, (fz + tz) / 2);
+    slipway.rotation.order = "YXZ";
+    slipway.rotation.set(-tilt, NAUST.rot, 0);
+    const run = Math.hypot(len, drop);
+    for (let i = 0, n = Math.floor(run / 0.32); i < n; i++) {
+      const plank = shadowed(new THREE.Mesh(new THREE.BoxGeometry(SLIPWAY.hw * 2 - 0.3, 0.05, 0.2), woodMat));
+      plank.position.set(0, 0.02, -run / 2 + 0.16 + i * 0.32);
+      slipway.add(plank);
+    }
+    for (const side of [-1, 1]) {
+      const runner = shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, run), woodMat));
+      runner.position.set(side * (SLIPWAY.hw - 0.25), -0.08, 0);
+      slipway.add(runner);
+    }
+    scene.add(slipway);
+    platforms.push({
+      x: (fx + tx) / 2, z: (fz + tz) / 2, hw: SLIPWAY.hw - 0.1, hd: len / 2, rot: NAUST.rot,
+      yAt: (lx, lz) => SLIPWAY.toY + ((lz + len / 2) / len) * drop + 0.045, // local -z runs down to the water
+    });
+  }
 
   // ── Trees: rowan and birch on the slopes, not on the shore, the beach or the paths ──
   const trunkGeo = new THREE.CylinderGeometry(0.1, 0.14, 2.4, 6).translate(0, 1.2, 0);
   const crownGeo = new THREE.IcosahedronGeometry(1, 1).translate(0, 3, 0);
   const treeSpots = [];
-  const clearOf = (x, z) => Math.hypot(x, z - 6) > 9 && Math.hypot(x - NAUST.x, z - NAUST.z) > 9;
+  const clearOf = (x, z) => Math.hypot(x, z - 6) > 9 && Math.hypot(x - SHED.x, z - SHED.z) > 7
+    && [NAUST, ...BOATHOUSES].every((b) => Math.hypot(x - b.x, z - b.z) > b.length / 2 + 4);
   for (let i = 0; treeSpots.length < 420 && i < 9000; i++) {
     const x = LAND_CX - LAND_W / 2 + hash(i, 11) * LAND_W, z = LAND_CZ - LAND_D / 2 + hash(i, 12) * LAND_D;
     const g = ground(x, z);
-    if (g.coast < 5 || g.beach > 0.05 || g.breakwater < 4 || !clearOf(x, z)) continue;
+    if (g.coast < 5 || g.beach > 0.05 || g.breakwater < 4 || g.road < 3 || !clearOf(x, z)) continue;
     if (fbm(x * 0.03 + 7, z * 0.03) < 0.48 && hash(i, 14) > 0.15) continue; // woods, with a few lone trees
     treeSpots.push([x, g.h, z, 0.8 + hash(i, 13) * 0.7]);
   }
@@ -504,8 +613,8 @@ async function start() {
   const standButton = document.getElementById("stand-up");
   const findToggle = document.getElementById("find-toggle");
   walkHint.textContent = touch
-    ? "Drag on the left to walk, on the right to look around."
-    : "WASD or arrow keys to walk, Shift to stroll, drag or turn on Mouse look to look around, E to use, C to switch camera.";
+    ? "Drag on the left to walk (push past the ring to sprint), on the right to look around. The arrow button jumps."
+    : "WASD or arrow keys to walk, Shift to sprint, Space to jump, drag or turn on Mouse look to look around, E to use, C to switch camera.";
   standButton.hidden = false;
   findToggle.hidden = false;
 
@@ -675,8 +784,17 @@ async function start() {
 
   // ── Input ──
   const input = createInput(renderer.domElement, { enabled: () => !finds.isOpen() });
+  // A button clicked with the mouse hands the keys back to the scene, so Space then jumps instead
+  // of pressing that button again. Keyboard focus (Tab) stays where it is.
+  addEventListener("click", (ev) => { if (ev.detail > 0) ev.target.closest?.("button")?.blur(); }, true);
   input.on("move", () => { if (state === "seated" && !stepping) standUp(); });
   input.on("use", () => { if (state === "walking" && !stepping) finds.use(); });
+  input.on("jump", () => { if (state === "walking" && !stepping && !finds.isOpen()) jump(); });
+  // On a touch screen the jump has its own button; pointerdown, so it answers at once.
+  const jumpButton = document.getElementById("jump");
+  jumpButton.hidden = !touch;
+  jumpButton.addEventListener("pointerdown", (ev) => { ev.preventDefault(); input.press("jump"); });
+  jumpButton.addEventListener("click", (ev) => { if (ev.detail === 0) input.press("jump"); }); // keyboard or switch access
   standButton.addEventListener("click", () => { if (state === "seated" && !stepping) standUp(); });
 
   // ── Mouse look: the view swallows the pointer and the mouse turns the head, as in a game.
@@ -826,8 +944,8 @@ async function start() {
     walkPose(0, 0);
     gait = 0;
     status.textContent = touch
-      ? "You stand up. Drag on the left to walk; the projects are in the red naust along the shore."
-      : "You stand up. Walk with WASD or the arrow keys; the projects are in the red naust along the shore.";
+      ? "You stand up. Drag on the left to walk; the projects are in the open naust, furthest along the shore."
+      : "You stand up. Walk with WASD or the arrow keys; the projects are in the open naust, furthest along the shore.";
   }
   function standFrame(now) {
     const t = clamp01((now - stepping.start) / STAND_MS);
@@ -1095,32 +1213,68 @@ async function start() {
     camera.position.copy(want);
     camLook.copy(wantLook);
   }
-  const RUN = 4.4, STROLL = 1.6;
+  // A jog by default, a sprint with Shift. A jump is quick up and quicker down (games fall faster
+  // than they rise, so a jump feels snappy, not floaty), and lets him land on anything up to a
+  // step above his feet at the top of it: a boulder, the deck, the shed's plinth.
+  const JOG = 4.4, SPRINT = 7.6;
+  const JUMP = 5.2, RISE_G = 17, FALL_G = 30, BUFFER = 150; // m/s, m/s², m/s², ms
+  let airborne = false, vy = 0, landing = 0, jumpAsked = -Infinity;
+  const jump = () => { jumpAsked = performance.now(); }; // a press just before landing still counts
   const moveDir = new THREE.Vector3();
   function walkFrame(dt, intent) {
     yaw -= intent.lookX * 0.005;
     if (mode === "third") pitch3 = Math.min(1.1, Math.max(-0.1, pitch3 + intent.lookY * 0.004));
     else pitch1 = Math.min(1.2, Math.max(-1.0, pitch1 + intent.lookY * 0.004));
+    if (!airborne && performance.now() - jumpAsked < BUFFER) {
+      airborne = true; vy = JUMP; jumpAsked = -Infinity; landing = 0;
+    }
     let moved = 0;
     const amount = Math.min(1, Math.hypot(intent.x, intent.z));
     if (amount > 0.05 && !finds.isOpen()) {
       // Forward is where the camera looks; the character turns to face the way he goes.
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
       moveDir.set(fx * intent.z + rx * intent.x, 0, fz * intent.z + rz * intent.x).normalize();
-      const speed = (intent.slow ? STROLL : RUN) * amount;
+      const speed = (intent.sprint ? SPRINT : JOG) * amount;
       const bx = figure.position.x, bz = figure.position.z;
-      walker.move(figure.position, moveDir.x * speed * dt, moveDir.z * speed * dt);
+      const lift = airborne ? Math.max(0, figure.position.y - walker.floorAt(bx, bz).y) : 0;
+      walker.move(figure.position, moveDir.x * speed * dt, moveDir.z * speed * dt, lift);
       moved = Math.hypot(figure.position.x - bx, figure.position.z - bz);
       figure.rotation.y = turnToward(figure.rotation.y, headingOf(moveDir.x, moveDir.z), 1 - Math.exp(-12 * dt));
     }
     const floor = walker.floorAt(figure.position.x, figure.position.z).y;
-    figure.position.y += (floor - figure.position.y) * Math.min(1, dt * 14);
-    const running = !intent.slow && moved > 0;
+    if (airborne) {
+      vy -= (vy > 0 ? RISE_G : FALL_G) * dt;
+      figure.position.y += vy * dt;
+      if (figure.position.y <= floor && vy <= 0) { // touch down: the knees take the weight
+        landing = Math.min(1, -vy / 6);
+        figure.position.y = floor; airborne = false; vy = 0;
+      } else figure.position.y = Math.max(figure.position.y, floor);
+    } else {
+      figure.position.y += (floor - figure.position.y) * Math.min(1, dt * 14);
+    }
+    landing = Math.max(0, landing - dt * 5);
+    const sprinting = intent.sprint && moved > 0;
     gait += ((moved > 0 ? 1 : 0) - gait) * Math.min(1, dt * 8);
-    const stride = running ? 1.45 : 1;
-    cycle += (moved / (0.34 * stride)) * Math.PI;
-    walkPose(cycle, gait, stride);
-    trackHead(dt, STAND.y); // the eyes ride level: no bob from the stride
+    const stride = sprinting ? 1.7 : 1.45;
+    if (!airborne) cycle += (moved / (0.34 * stride)) * Math.PI;
+    walkPose(cycle, gait * (airborne ? 0.35 : 1), stride);
+    if (airborne) { // knees drawn up, arms up and forward: most tucked at the top of the arc
+      const tuck = 1 - Math.min(1, Math.abs(vy) / JUMP) * 0.5;
+      for (const hip of limbs.hips) hip.rotation.x += 0.55 * tuck;
+      for (const knee of limbs.knees) knee.rotation.x -= 1.0 * tuck;
+      for (const sh of limbs.shoulders) sh.rotation.x += 0.7 * tuck;
+      for (const el of limbs.elbows) el.rotation.x += 0.4 * tuck;
+    }
+    const dip = Math.sin(Math.PI * Math.min(1, landing)) * 0.5 + landing * 0.5; // quick in, eased out
+    if (dip > 0) {
+      pelvis.position.y -= 0.16 * dip;
+      for (const hip of limbs.hips) hip.rotation.x += 0.5 * dip;
+      for (const knee of limbs.knees) knee.rotation.x -= 1.0 * dip;
+      spine.rotation.x += 0.2 * dip;
+    }
+    // The eyes ride level on the stride but follow a jump closely, and sink a little on landing.
+    // The third-person camera follows more loosely, so the jump shows against the view.
+    trackHead(airborne ? dt * (mode === "third" ? 1.2 : 4) : dt, STAND.y - 0.08 * dip);
     followCamera(dt);
   }
 
@@ -1128,6 +1282,7 @@ async function start() {
   function goToFind(find) {
     if (stepping) return;
     const arrive = () => {
+      airborne = false; vy = 0; landing = 0;
       figure.position.copy(find.standAt);
       figure.rotation.y = yaw = headingOf(find.position.x - find.standAt.x, find.position.z - find.standAt.z);
       pitch3 = 0.32; pitch1 = 0.25;

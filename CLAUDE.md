@@ -28,6 +28,8 @@ The public CV and site never carry a home address, phone number or references' c
 - **One content source**: the simple page, the CV and the world render from the same **content** in `data/`. Changing content never means touching markup. After a content change, rerun the CV export with `node scripts/export-cv.mjs` ([ADR 0002](docs/adr/0002-cv-pdf-exported-from-page.md)). Shared loading and DOM helpers live in `js/content.js`.
 - **3D is optional**: the **postcard** stands in when 3D can't run, and all content is reachable on the simple page.
 
+Run the site locally with `python scripts/serve.py` (port 8080): it turns browser caching off, so a plain reload runs the latest code.
+
 Hard-to-reverse decisions live in [docs/adr/](docs/adr/). Reference photos of the **cabin place** are in `reference/` (local only, git-ignored).
 
 ## Keeping these docs alive

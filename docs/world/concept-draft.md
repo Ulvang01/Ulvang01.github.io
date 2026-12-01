@@ -63,9 +63,9 @@ In-world text is limited to a name: a short label over the find (the same projec
 
 **Controls**
 
-- Keyboard: WASD or arrows to move, Shift to walk slowly, E or Enter to use the nearest find, Esc to close a panel, C for **camera mode**.
+- Keyboard: WASD or arrows to move, Shift to sprint, Space to jump (or to stand up from the bench), E or Enter to use the nearest find, Esc to close a panel, C for **camera mode**.
 - Mouse: drag to look. No pointer lock by default (it traps people); first person may request it on click and releases on Esc. Clicking a find walks the character to it and opens it.
-- Touch: a thumb joystick that appears where the left thumb lands, drag anywhere else to turn the camera, and one large prompt button bottom-right when a find is in reach. Tapping a find walks there. Third person only, as today.
+- Touch: a thumb joystick that appears where the left thumb lands (pushed past its ring, it sprints), a jump button above the card on the right, drag anywhere else to turn the camera, and one large prompt button bottom-right when a find is in reach. Tapping a find walks there. Third person only, as today.
 
 **Collision and terrain, kept simple.** No physics engine and no raycasts against meshes. The land is a height function `heightAt(x, z)`, the same one that builds the mesh, so the character's feet read it directly. Flat platforms (pier deck, veranda, boat deck) are rectangles that override the height. Blockers are 2D circles and oriented boxes (trees, rocks, walls), resolved by pushing the character out. Water is a blocker wherever the ground is below the waterline. The third-person camera sits on a spring behind the character and lifts if `heightAt` under it is higher than it is.
 

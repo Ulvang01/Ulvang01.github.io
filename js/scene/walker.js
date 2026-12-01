@@ -34,10 +34,10 @@ export function createWalker({ heightAt, platforms = [], blockers = [], bounds =
     for (const p of platforms) { const py = platformY(p, x, z); if (py !== null) y = Math.max(y, py); }
     return y > -Infinity ? { y, platform: true } : { y: heightAt(x, z), platform: false };
   }
-  function allowed(fromX, fromZ, x, z, fromY) {
+  function allowed(fromX, fromZ, x, z, fromY, lift) {
     const f = floorAt(x, z);
     if (!f.platform && f.y < SHORE) return false;
-    if (f.y - fromY > MAX_STEP || fromY - f.y > MAX_DROP) return false;
+    if (f.y - (fromY + lift) > MAX_STEP || fromY - f.y > MAX_DROP) return false;
     if (bounds && !f.platform && !inside(bounds, x, z)) return false;
     // A blocker may be left but not entered: a move is fine if it presses no deeper than before.
     for (const b of blockers) {
@@ -46,11 +46,12 @@ export function createWalker({ heightAt, platforms = [], blockers = [], bounds =
     }
     return true;
   }
-  // Try the whole move, then each axis alone, so the character slides along walls.
-  function move(pos, dx, dz) {
+  // Try the whole move, then each axis alone, so the character slides along walls. `lift` is how
+  // high he is off the floor (in a jump): he may land on anything up to a step above his feet.
+  function move(pos, dx, dz, lift = 0) {
     const y = floorAt(pos.x, pos.z).y;
     for (const [mx, mz] of [[dx, dz], [dx, 0], [0, dz]]) {
-      if ((mx || mz) && allowed(pos.x, pos.z, pos.x + mx, pos.z + mz, y)) {
+      if ((mx || mz) && allowed(pos.x, pos.z, pos.x + mx, pos.z + mz, y, lift)) {
         pos.x += mx; pos.z += mz;
         return true;
       }

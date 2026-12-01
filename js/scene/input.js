@@ -1,6 +1,7 @@
-// Keyboard, mouse and touch turned into one intent: move (x right, z forward, -1..1), look
-// (drag deltas in pixels) and use. Touch gets a thumb joystick wherever the left thumb lands;
-// dragging anywhere else turns the camera.
+// Keyboard, mouse and touch turned into one intent: move (x right, z forward, -1..1), sprint,
+// look (drag deltas in pixels), and the events use and jump. Touch gets a thumb joystick
+// wherever the left thumb lands (pushed past its ring, it sprints); dragging anywhere else turns
+// the camera.
 
 const KEYS = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
@@ -10,8 +11,9 @@ const JOY_RADIUS = 56;
 
 export function createInput(surface, { enabled = () => true } = {}) {
   const held = new Set();
-  const intent = { x: 0, z: 0, slow: false, lookX: 0, lookY: 0, dragging: false };
-  const listeners = { move: [], use: [] };
+  let keySprint = false, joySprint = false;
+  const intent = { x: 0, z: 0, sprint: false, lookX: 0, lookY: 0, dragging: false };
+  const listeners = { move: [], use: [], jump: [] };
   const emit = (type) => listeners[type].forEach((fn) => fn());
 
   const typing = (ev) => ev.target.closest?.("input, textarea, select, [contenteditable]");
@@ -22,16 +24,18 @@ export function createInput(surface, { enabled = () => true } = {}) {
       ev.preventDefault();
       emit("move");
     }
-    if (ev.code === "ShiftLeft" || ev.code === "ShiftRight") intent.slow = true;
-    // E always uses; Enter only when no control has focus (otherwise it presses that control).
-    const free = document.activeElement === document.body || document.activeElement === surface;
+    if (ev.code === "ShiftLeft" || ev.code === "ShiftRight") keySprint = true;
+    // E always uses; Enter and Space only when no control has focus (otherwise they press it).
+    const free = document.activeElement === document.body || document.activeElement === surface ||
+      document.pointerLockElement === surface;
     if (ev.code === "KeyE" || (ev.key === "Enter" && free)) emit("use");
+    if (ev.code === "Space" && free) { ev.preventDefault(); if (!ev.repeat) emit("jump"); }
   });
   addEventListener("keyup", (ev) => {
     held.delete(ev.code);
-    if (ev.code === "ShiftLeft" || ev.code === "ShiftRight") intent.slow = false;
+    if (ev.code === "ShiftLeft" || ev.code === "ShiftRight") keySprint = false;
   });
-  addEventListener("blur", () => { held.clear(); intent.slow = false; });
+  addEventListener("blur", () => { held.clear(); keySprint = false; });
 
   // ── Pointer: drag to look; on touch, the left half holds the joystick ──
   const joy = document.createElement("div");
@@ -59,6 +63,8 @@ export function createInput(surface, { enabled = () => true } = {}) {
     if (ev.pointerId === joyId) {
       let dx = ev.clientX - joyX, dy = ev.clientY - joyY;
       const len = Math.hypot(dx, dy);
+      joySprint = len > JOY_RADIUS * 1.5;
+      joy.classList.toggle("is-sprint", joySprint);
       if (len > JOY_RADIUS) { dx *= JOY_RADIUS / len; dy *= JOY_RADIUS / len; }
       knob.style.translate = `${dx}px ${dy}px`;
       joyVec = [dx / JOY_RADIUS, -dy / JOY_RADIUS];
@@ -71,7 +77,7 @@ export function createInput(surface, { enabled = () => true } = {}) {
     }
   });
   const release = (ev) => {
-    if (ev.pointerId === joyId) { joyId = null; joyVec = [0, 0]; joy.hidden = true; }
+    if (ev.pointerId === joyId) { joyId = null; joyVec = [0, 0]; joySprint = false; joy.hidden = true; }
     if (ev.pointerId === lookId) { lookId = null; setTimeout(() => { intent.dragging = false; }); }
   };
   surface.addEventListener("pointerup", release);
@@ -93,6 +99,7 @@ export function createInput(surface, { enabled = () => true } = {}) {
     if (len > 1) { x /= len; z /= len; }
     if (joyId !== null && Math.hypot(...joyVec) > 0.15) [x, z] = joyVec;
     intent.x = x; intent.z = z;
+    intent.sprint = keySprint || (joyId !== null && joySprint);
     const look = { x: intent.lookX, y: intent.lookY };
     intent.lookX = intent.lookY = 0;
     return { ...intent, lookX: look.x, lookY: look.y };
@@ -100,5 +107,7 @@ export function createInput(surface, { enabled = () => true } = {}) {
   // A drag that just ended should not also count as a click on what is under it.
   const wasDrag = () => intent.dragging;
   const on = (type, fn) => listeners[type].push(fn);
-  return { read, on, wasDrag, release: () => { held.clear(); joyId = null; joy.hidden = true; } };
+  // A touch control (the pier's jump button) can raise an event as a key would.
+  const press = (type) => { if (enabled()) emit(type); };
+  return { read, on, press, wasDrag, release: () => { held.clear(); joyId = null; joy.hidden = true; } };
 }
