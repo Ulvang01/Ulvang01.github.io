@@ -113,12 +113,23 @@ const PADS = [
 ];
 
 // Far landmarks, true in direction: Reinesaksla across Ulvangsfjorden to the north, Dønnamannen
-// out the fjord to the west, the mountains across the deep fjord to the south.
+// out the fjord to the west, the Seven Sisters (De syv søstre) across the deep fjord to the south.
+// Each peak is [along the ridge, height, spread, sharpness]: spread defaults to the landmark's width,
+// sharpness to 2 (a rounded top); lower is pointier. rough breaks the slopes up with noise, and
+// faceted draws the landmark as flat-shaded rock.
 export const LANDMARKS = {
   reinesaksla: { x: 60, z: -470, rot: 0.47, length: 1100, width: 45, peaks: [[-420, 28], [-260, 46], [-110, 70], [20, 92], [120, 84], [260, 62], [420, 44]] },
   // A lying man seen from the east, head to the south: forehead, nose, chin, chest.
   donnamannen: { x: -820, z: -60, rot: Math.PI / 2 + 0.2, length: 700, width: 13, peaks: [[-160, 40], [-136, 50], [-118, 42], [-90, 34], [-55, 24], [40, 16], [130, 20]] },
-  south: { x: 160, z: 560, rot: 0.47, length: 1400, width: 60, peaks: [[-500, 30], [-250, 52], [0, 40], [260, 64], [520, 38]] },
+  // Seen from the north, far off and low on the horizon: a long, flat-topped ridge to the east
+  // (left), a saddle, then the seven steep, pointed peaks in a row to the west, the tallest in the
+  // middle, rising from one shoulder. Rough and faceted: bare rock, not rolling hills.
+  sisters: { x: 100, z: 760, rot: 0.1, length: 1800, width: 80, rough: 0.22, faceted: true, peaks: [
+    [560, 20, 112], [416, 28, 104], [264, 31, 92], [136, 26, 76], [48, 17, 56],
+    [-336, 17, 192],
+    [-40, 29, 29, 1.3], [-136, 38, 26, 1.2], [-228, 45, 22, 1.2], [-308, 40, 18, 1.25], [-352, 42, 15, 1.25],
+    [-438, 37, 24, 1.2], [-552, 31, 32, 1.3],
+  ] },
 };
 
 // ── Geometry helpers ─────────────────────────────────────────────────

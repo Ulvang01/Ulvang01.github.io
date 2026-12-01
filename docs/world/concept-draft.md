@@ -63,7 +63,7 @@ In-world text is limited to a name: a short label over the find (the same projec
 
 **Controls**
 
-- Keyboard: WASD or arrows to move, Shift to sprint, Space to jump (or to stand up from the bench), E or Enter to use the nearest find, Esc to close a panel, C for **camera mode**.
+- Keyboard: WASD or arrows to move, Shift to sprint, Space to jump (or to stand up from the bench), E or Enter to use the nearest find, Esc to close a panel, C for **camera mode**, M to toggle mouse look.
 - Mouse: drag to look. No pointer lock by default (it traps people); first person may request it on click and releases on Esc. Clicking a find walks the character to it and opens it.
 - Touch: a thumb joystick that appears where the left thumb lands (pushed past its ring, it sprints), a jump button above the card on the right, drag anywhere else to turn the camera, and one large prompt button bottom-right when a find is in reach. Tapping a find walks there. Third person only, as today.
 
