@@ -57,8 +57,9 @@ for i in range(len(SECTIONS) - 1):
     joint = SECTIONS[i][0] + SECTIONS[i][1] + 0.05
     for x in (-0.7, 0.7):
         alu.box((x, joint, DECK_TOP + 0.005), (0.34, 0.2, 0.012))              # hinge plate over the gap
-# Mooring cleats on the boat side (east, +x).
-for y in (3.2, 10.6):
+# Mooring cleats on the boat side (east, +x), across from the boat's stern and bow cleats
+# (the boat lies alongside the outer two pontoons; BOAT in pier/pier.js).
+for y in (7.3, 11.3):
     alu.box((hw - 0.16, y, DECK_TOP + 0.04), (0.08, 0.3, 0.05))
     alu.box((hw - 0.16, y, DECK_TOP + 0.015), (0.06, 0.12, 0.03))
 # Steel piles that hold the float in place, through guide brackets on the west side.

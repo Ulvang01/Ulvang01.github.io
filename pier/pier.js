@@ -201,20 +201,23 @@ async function start() {
     }
   }
 
-  // ── The far side: Reinesaksla to the north, Dønnamannen to the west, mountains to the south ──
-  const ridgeMat = mat(0x6d7a84);
-  for (const { x, z, rot, length, width, peaks } of Object.values(LANDMARKS)) {
+  // ── The far side: Reinesaksla to the north, Dønnamannen to the west, the Seven Sisters to the south ──
+  const ridgeMat = mat(0x6d7a84), rockyRidgeMat = mat(0x6d7a84, { flatShading: true });
+  for (const { x, z, rot, length, width, peaks, rough = 0, faceted = false } of Object.values(LANDMARKS)) {
     const depth = 180;
-    const geo = new THREE.PlaneGeometry(length, depth, Math.round(length / 5), 14).rotateX(-Math.PI / 2);
+    const geo = new THREE.PlaneGeometry(length, depth, Math.round(length / (faceted ? 11 : 5)), faceted ? 10 : 14).rotateX(-Math.PI / 2);
     const rp = geo.attributes.position;
     for (let i = 0; i < rp.count; i++) {
       const lx = rp.getX(i), lz = rp.getZ(i);
-      let y = 2 + fbm(lx * 0.02, 3 + x * 0.01) * 10;
-      for (const [px, ph] of peaks) y += ph * Math.exp(-((lx - px) ** 2) / (2 * width ** 2));
+      let tall = 0;
+      for (const [px, ph, pw = width, sharp = 2] of peaks) tall += ph * Math.exp(-((Math.abs(lx - px) / (pw * Math.SQRT2)) ** sharp));
+      // Rough rock: the slopes broken into crags, more on the tall parts than in the saddles.
+      if (rough) tall *= 1 + rough * ((fbm(lx * 0.035 + 11, lz * 0.06) - 0.5) * 2 + (fbm(lx * 0.12, lz * 0.15 + 4) - 0.5));
+      const y = 2 + fbm(lx * 0.02, 3 + x * 0.01) * 10 + tall;
       rp.setY(i, y * Math.exp(-(lz * lz) / (2 * (depth * 0.2) ** 2)) - 4);
     }
     geo.computeVertexNormals();
-    const ridge = new THREE.Mesh(geo, ridgeMat);
+    const ridge = new THREE.Mesh(geo, faceted ? rockyRidgeMat : ridgeMat);
     ridge.position.set(x, 0, z);
     ridge.rotation.y = rot;
     scene.add(ridge);
@@ -234,11 +237,12 @@ async function start() {
     });
     return g.scene;
   });
-  const [dock, rockModels, shed, naustModels] = await Promise.all([model("dock"), model("rocks"), model("shed"), model("naust")]);
+  const [dock, rockModels, shed, naustModels, boatModel] = await Promise.all([model("dock"), model("rocks"), model("shed"), model("naust"), model("boat")]);
   scene.add(dock);
 
   // ── Table, bench and the laptop at the end of the pier ──
-  const TABLE_Z = -10.4, TOP_Y = DECK_Y + 0.76, SEAT_Z = -9.55, SEAT_Y = DECK_Y + 0.46;
+  // The table stands partway out the dock, so the boat moored alongside the outer end lies ahead and to the right.
+  const TABLE_Z = -5.6, TOP_Y = DECK_Y + 0.76, SEAT_Z = -4.75, SEAT_Y = DECK_Y + 0.46;
   const table = new THREE.Group();
   table.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.05, 0.8), woodMat)).translateY(TOP_Y - 0.025));
   for (const [x, z] of [[-0.55, -0.32], [0.55, -0.32], [-0.55, 0.32], [0.55, 0.32]]) {
@@ -280,24 +284,20 @@ async function start() {
   lamp.position.set(LAMP.x, 0, LAMP.z);
   scene.add(lamp);
 
-  // ── The boat, moored alongside ──
+  // ── The boat: a small open centre-console boat from Blender (scripts/blender/boat.py), its bow at
+  // local -z, moored alongside the dock's outer end against the fenders, bow out. A stern line and a
+  // bow line run from its port cleats to the dock's cleats (dock.py). ──
   const boat = new THREE.Group();
-  const hull = shadowed(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat(0xf2efe8, { side: THREE.DoubleSide })));
-  hull.scale.set(0.95, 0.6, 2.5);
-  boat.add(hull);
-  const stripe = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 32), mat(P.red));
-  stripe.rotation.x = Math.PI / 2;
-  stripe.scale.set(0.95, 2.5, 1);
-  boat.add(stripe);
-  boat.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 3.6), woodMat)).translateY(-0.18));
-  boat.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.6), mat(0xe8e3d8))).translateY(0.08).translateZ(0.6));
-  boat.add(shadowed(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.05, 0.68), mat(P.red))).translateY(0.33).translateZ(0.6));
-  boat.position.set(PIER_W / 2 + 1.1, 0.25, -13.2);
-  boat.rotation.y = 0.35;
+  boat.add(boatModel);
+  const BOAT = { x: PIER_W / 2 + 0.06 + 1.0 + 0.06, z: -9.4 }; // dock edge, fender, half the beam (boat.py)
+  boat.position.set(BOAT.x, 0.25, BOAT.z);
   scene.add(boat);
-  const rope = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xcbb994 }));
-  scene.add(rope);
-  const ropeEnds = [new THREE.Vector3(PIER_W / 2 - 0.16, DECK_Y + 0.06, -10.6), new THREE.Vector3()];
+  const ropeMat = new THREE.LineBasicMaterial({ color: 0xcbb994 });
+  const lines = [
+    { dock: new THREE.Vector3(PIER_W / 2 - 0.16, DECK_Y + 0.06, -7.3), cleat: new THREE.Vector3(-0.86, 0.3, 2.15) },  // stern: CLEAT
+    { dock: new THREE.Vector3(PIER_W / 2 - 0.16, DECK_Y + 0.06, -11.3), cleat: new THREE.Vector3(-0.62, 0.39, -1.9) }, // bow: BOW_CLEAT
+  ].map((l) => ({ ...l, at: new THREE.Vector3(), mesh: new THREE.Line(new THREE.BufferGeometry(), ropeMat) }));
+  for (const l of lines) scene.add(l.mesh);
 
   // ── Rock: granite boulders and slabs from Blender, scattered as instances (one draw call a shape) ──
   const shapes = { boulder: [], slab: [] };
@@ -614,7 +614,7 @@ async function start() {
   const findToggle = document.getElementById("find-toggle");
   walkHint.textContent = touch
     ? "Drag on the left to walk (push past the ring to sprint), on the right to look around. The arrow button jumps."
-    : "WASD or arrow keys to walk, Shift to sprint, Space to jump, drag or turn on Mouse look to look around, E to use, C to switch camera.";
+    : "WASD or arrow keys to walk, Shift to sprint, Space to jump, drag to look around or press M for mouse look, E to use, C to switch camera.";
   standButton.hidden = false;
   findToggle.hidden = false;
 
@@ -801,7 +801,7 @@ async function start() {
   // Esc gives the pointer back; so does anything that needs it (a panel, the step in).
   const lookToggle = document.getElementById("look-toggle");
   lookToggle.hidden = touch || !renderer.domElement.requestPointerLock;
-  lookToggle.addEventListener("click", async () => {
+  const lockMouse = async () => {
     if (stepping) return;
     if (state === "seated") standUp();
     try {
@@ -809,7 +809,8 @@ async function start() {
     } catch {
       try { await renderer.domElement.requestPointerLock(); } catch { status.textContent = "This browser won’t lend the mouse pointer. Drag to look around instead."; }
     }
-  });
+  };
+  lookToggle.addEventListener("click", lockMouse);
   document.addEventListener("pointerlockerror", () => {
     status.textContent = "This browser won’t lend the mouse pointer here. Drag to look around instead.";
   });
@@ -818,7 +819,7 @@ async function start() {
     root.classList.toggle("is-locked", on);
     lookToggle.setAttribute("aria-pressed", String(on));
     status.textContent = on
-      ? "Mouse look is on: move the mouse to look, click or press E to use what is in reach, Esc to get the pointer back."
+      ? "Mouse look is on: move the mouse to look, click or press E to use what is in reach, M or Esc to get the pointer back."
       : "Mouse look is off.";
   });
   const releaseMouse = () => { if (locked()) document.exitPointerLock(); };
@@ -832,7 +833,10 @@ async function start() {
     standUp();
   });
   addEventListener("keydown", (ev) => {
-    if (ev.code === "KeyC" && !ev.target.closest?.("input, textarea") && !finds.isOpen()) switchMode();
+    if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, textarea") || finds.isOpen()) return;
+    if (ev.code === "KeyC") switchMode();
+    // M turns mouse look on and off (Esc also turns it off).
+    if (ev.code === "KeyM" && !lookToggle.hidden) locked() ? releaseMouse() : lockMouse();
   });
 
   // ── Motions: the step in and step out, standing up, and the scripted walks ──
@@ -962,7 +966,7 @@ async function start() {
   const SAIL = { stand: 650, board: 1500, look: 600 };
   const SIT_TURN = 250, SIT_DOWN = 650;
   const LANE_X = PIER_W / 2 - 0.25;
-  const walkTo = new THREE.Vector3(LANE_X, 0, PIER_TO + 0.7);
+  const walkTo = new THREE.Vector3(LANE_X, 0, BOAT.z + 1.4); // across from where he steps aboard
   const seatSpot = new THREE.Vector3(0, 0, SEAT_Z + STAND.z);
   const PIER_ROOT = new THREE.Vector3(0, 0, GANGWAY.topZ + 0.8);   // on the rock, at the gangway's head
   const GANGWAY_FOOT = new THREE.Vector3(0, 0, PIER_FROM - 0.4);
@@ -1029,8 +1033,8 @@ async function start() {
   }
   const TURN_MS = 250;
   function boardFrame(ms) {
-    // Land on the open deck behind the wheelhouse, on the side nearest the pier.
-    const deck = boat.localToWorld(new THREE.Vector3(-0.3, -0.12, 1.4));
+    // Land on the open deck behind the seat, on the side nearest the pier.
+    const deck = boat.localToWorld(new THREE.Vector3(-0.3, -0.13, 1.4)); // the floor in boat.py is at -0.15
     const toBoat = headingOf(deck.x - walkTo.x, deck.z - walkTo.z);
     const step = clamp01((ms - TURN_MS) / (SAIL.board - 2 * TURN_MS));
     const settle = clamp01((ms - (SAIL.board - TURN_MS)) / TURN_MS);
@@ -1318,10 +1322,12 @@ async function start() {
     waterU.uTime.value = t;
     const bob = reduced.matches ? 0 : Math.sin(t * 1.1) * 0.05;
     boat.position.y = 0.25 + bob - boatDip;
-    boat.rotation.z = reduced.matches ? 0 : Math.sin(t * 0.8) * 0.03;
+    boat.rotation.z = reduced.matches ? 0 : Math.sin(t * 0.8) * 0.015; // moored: it rolls only a little
     boat.updateMatrixWorld();
-    ropeEnds[1].set(boat.position.x - 0.55, boat.position.y + 0.15, boat.position.z + 2);
-    rope.geometry.setFromPoints([ropeEnds[0], ropeEnds[0].clone().lerp(ropeEnds[1], 0.5).add(v.set(0, -0.25, 0)), ropeEnds[1]]);
+    for (const l of lines) { // each line sags a little between the dock and the boat
+      boat.localToWorld(l.at.copy(l.cleat));
+      l.mesh.geometry.setFromPoints([l.dock, l.dock.clone().lerp(l.at, 0.5).add(v.set(0, -0.12, 0)), l.at]);
+    }
     if (stepping) {
       stepFrame(performance.now());
     } else if (state === "walking") {
